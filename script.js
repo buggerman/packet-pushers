@@ -49,6 +49,7 @@ function drawPortrait(c, name, frame) {
   ctx.putImageData(im, 0, 0);
 }
 function redrawPortraits() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-por]'), function (c) { drawPortrait(c, c.getAttribute('data-por'), 0); }); }
+var RACK = ['Handbag', 'P-Shoot', 'W-Pistol', 'Monkey', 'Catapult', 'Chicken'];   /* 2.x short names: Handbag and P-Shoot confirmed */
 var THEMES = { gbc: 'GBC', dmg: 'DMG', apple2: 'APPLE II' };
 function setTheme(t) {
   if (!THEMES[t]) t = 'gbc';
@@ -189,8 +190,11 @@ function render() {
   var C = g.city_();
   $('vDay').innerHTML = seg(g.day + '/' + g.maxDays);
   $('vCash').innerHTML = seg(fmt(g.cash)); $('vBank').innerHTML = seg(fmt(g.bank)); $('vDebt').innerHTML = seg(fmt(g.debt()));
-  var rack = []; for (var w = 0; w < 6; w++) if (g.own[w]) rack.push(PP.WEAPONS[w].name + (PP.WEAPONS[w].use ? ' ' + fmt(g.ammo[w]) : ''));
-  $('vRack').textContent = 'WEAPON RACK: ' + (rack.length ? rack.join(', ') : 'EMPTY');
+  /* 2.x rack: "Handbag: <>", "P-Shoot: 0" (short name, ammo count, <> when it takes none), two columns */
+  var rk = $('vRack'), any = false; rk.innerHTML = '';
+  var grid = el('div', 'rackgrid');
+  for (var w = 0; w < 6; w++) if (g.own[w]) { any = true; var it = el('span'); it.appendChild(el('b', null, RACK[w] + ':')); it.appendChild(el('i', null, PP.WEAPONS[w].use ? fmt(g.ammo[w]) : '<>')); grid.appendChild(it); }
+  if (any) rk.appendChild(grid); else rk.textContent = 'WEAPON RACK: EMPTY';
   $('vHealth').textContent = g.hp + '%'; $('vHealthFill').style.width = g.hp + '%';
   $('kid1').className = 'kid' + (g.kidneys < 1 ? ' gone' : ''); $('kid2').className = 'kid' + (g.kidneys < 2 ? ' gone' : '');
   $('vCity').textContent = C.name + ', ' + C.country;
