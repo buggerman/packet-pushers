@@ -63,7 +63,7 @@ img, canvas { image-rendering: pixelated; }
 .rack { text-align: center; padding: 8px 3px; border-bottom: 2px solid var(--lin); min-height: 30px; font-size: 14px; }
 .health { display: flex; align-items: center; gap: 4px; padding: 4px; }
 .hl { font-size: 14px; }
-.hbar { position: relative; flex: 1; height: 14px; border: 2px solid var(--ink); background: var(--pap); text-align: center; font-size: 13px; line-height: 10px; }
+.hbar { position: relative; flex: 1; height: 14px; border: 2px solid var(--ink); background: var(--dn); text-align: center; font-size: 13px; line-height: 10px; }
 .hfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--lin); }
 .hbar span { position: relative; color: var(--ink); mix-blend-mode: normal; }
 .kid { width: 16px; height: 24px; }
@@ -302,3 +302,8 @@ input[type=number] { width: 110px; }
 .vhead { font-family: "Press Start 2P", monospace; font-size: 11px; margin-bottom: 8px; }
 .vmsg { font-weight: 600; margin: 8px 0; }
 .vcount { text-align: right; font-size: 13px; color: var(--lin); }
+
+/* DataBank weapon rack, as in 2.x: two columns of "Name: ammo" */
+.rackgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; text-align: left; font: 9px/1.6 "Press Start 2P", monospace; -webkit-font-smoothing: none; }
+.rackgrid span { display: flex; justify-content: space-between; gap: 6px; }
+.rackgrid b { font-weight: normal; } .rackgrid i { font-style: normal; }
