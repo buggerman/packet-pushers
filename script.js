@@ -275,14 +275,14 @@ function airportDialog() {
   var go;
   PP.CITIES.forEach(function (c, i) {
     if (i === g.city) return;
-    var tr = el('tr'); tr.appendChild(el('td', null, c.airport)); tr.appendChild(el('td', null, c.name));
+    var tr = el('tr'); tr.appendChild(el('td', null, c.airport)); tr.appendChild(el('td', null, c.name + ', ' + c.country));
     tr.onclick = function () { pick = i; Array.prototype.forEach.call(tb.children, function (r) { r.className = ''; }); tr.className = 'sel'; go.disabled = false; };
     tr.ondblclick = function () { tr.onclick(); go.click(); };
     tb.appendChild(tr);
   });
   var sc = el('div', 'scroll'); sc.appendChild(t);
-  var body = el('div'); body.appendChild(el('div', 'info', 'Fly from ' + g.city_().airport + ' Airport. Choose your destination:')); body.appendChild(sc);
-  var dl = dialog({ title: 'Airport', body: body, big: true, buttons: [
+  var body = el('div'); body.appendChild(el('div', 'lh', 'Choose your destination:')); body.appendChild(sc);
+  var dl = dialog({ title: g.city_().airport + ' Airport', body: body, big: true, buttons: [
     { label: 'Fly', primary: true, fn: function (d) { if (pick < 0) return; d.close(); play('airport'); goTo({ city: pick }); } },
     { label: 'Cancel', fn: function (d) { d.close(); } }] });
   go = dl.primary; go.disabled = true;
