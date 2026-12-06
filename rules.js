@@ -348,8 +348,8 @@ P.sharkVisits = function* () {
     k = SHARKS[l.shark]; od = -l.left; s = k.tier + od - 1; pron = k.her ? 'her' : 'his';
     if (s > 3) { v = this.rn(3); txt = WIN_TXT[v].replace('@', k.name).replace('#', pron); snd = WIN_SND[v]; }
     else if (s === 3) { txt = k.name + ' says you had better pay your loan, like you agreed, or it could spell trouble.'; snd = 'secwarn'; }
-    else if (s === 2) { txt = k.name + ' is losing patience. You owe $' + fmt(l.bal) + '. Pay up, or else.'; snd = 'secwarn'; }
-    else { txt = 'You owe $' + fmt(l.bal) + ' to ' + k.name + '. Pay now, or suffer for it.'; snd = 'firstwarn'; }
+    else if (s === 2) { txt = k.name + ' is losing patience. You owe $' + fmt(l.bal) + '. Pay up, or else.'; snd = 'firstwarn'; }
+    else { txt = 'You owe $' + fmt(l.bal) + ' to ' + k.name + '. Pay now, or suffer for it.'; snd = 'money'; }   // 2.x: the shark asking for money
     yield card('Loan Shark', txt, s > 3 ? 'bad' : 'neutral', snd, 'shark' + l.shark, { shake: s > 3 });
     if (l.bal <= this.cash && (yield ask('Loan Shark', 'Pay $' + fmt(l.bal) + ' now?', null))) {
       this.cash -= l.bal; this.repaid += l.bal; this.loans.splice(i, 1);
@@ -394,11 +394,11 @@ P.dump = function (d, q) {
 /* ---- bank ---- */
 P.deposit = function (q) {
   if (q < 1 || q > this.cash || q !== Math.floor(q)) return { ok: false, text: 'You do not have that much cash.' };
-  this.cash -= q; this.bank += q; return { ok: true, text: 'Deposited $' + fmt(q) + '.', sfx: 'cashreg' };
+  this.cash -= q; this.bank += q; return { ok: true, text: 'Deposited $' + fmt(q) + '.', sfx: null };   // 2.x: no sound for the bank
 };
 P.withdraw = function (q) {
   if (q < 1 || q > this.bank || q !== Math.floor(q)) return { ok: false, text: 'You do not have that much in the bank.' };
-  this.cash += q; this.bank -= q; return { ok: true, text: 'Withdrew $' + fmt(q) + '.', sfx: 'cashreg' };
+  this.cash += q; this.bank -= q; return { ok: true, text: 'Withdrew $' + fmt(q) + '.', sfx: null };
 };
 
 /* ---- loan sharks ---- */

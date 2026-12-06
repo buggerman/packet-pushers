@@ -440,7 +440,7 @@ function store() {
       var r = b.ammo ? g.buyAmmo(b.w, b.qty * 10) : g.buyWeapon(b.w);
       if (r.ok) last = r; else fails.push(r.text);
     });
-    d.close(); if (last) play('thankyou'); render();   /* 2.x: one thank-you at checkout */
+    d.close(); if (last) { play('cashreg'); setTimeout(function () { play('thankyou'); }, 600); } render();   /* 2.x: the till, then a thank-you */
     if (fails.length) msgBox(fails.join(' '), 'Super Store', 'bad');
   }
   dl = dialog({ title: 'Super Store', body: body, cls: 'wide', buttons: [{ label: 'Checkout', primary: true, fn: checkout }, { label: 'Cancel', fn: function (d) { d.close(); } }] });
