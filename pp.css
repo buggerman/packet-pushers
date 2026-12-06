@@ -90,10 +90,10 @@ img, canvas { image-rendering: pixelated; }
 .lh { padding: 3px 0; font-size: 10px; } .lh.right { text-align: right; }
 .lb { height: 268px; overflow-y: auto; }
 .lb:focus-visible { outline-offset: 2px; }
-.lt { width: 100%; border-collapse: collapse; font: 8px/1.6 "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; }   /* drug and trenchcoat lists: compact pixel font so all 13 rows fit */
+.lt { width: 100%; border-collapse: collapse; font: 600 12px/1.25 "IBM Plex Mono", ui-monospace, monospace; }   /* like the 2.x list boxes: small plain text, tight rows, all 13 drugs visible */
 .lt th { background: var(--ink); color: var(--pap); padding: 3px 5px; text-align: left; font-weight: normal; position: sticky; top: 0; }
 .lt th.num, .lt td.num { text-align: right; }
-.lt td { padding: 3px 5px; cursor: default; white-space: nowrap; }
+.lt td { padding: 1px 5px; cursor: default; white-space: nowrap; }
 .lt tbody tr:nth-child(odd) td { background: var(--sur); }
 .lt td.ar { width: 18px; padding: 0 2px 0 5px; } .lt th.ar { width: 18px; }
 .lt tr.sel td { background: var(--ink) !important; color: var(--pap); }
@@ -166,7 +166,7 @@ input[type=number] { width: 110px; }
   .lb { height: 240px; }
   body { font-size: 16px; }
   .btn, .news, .table, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 16px; }
-  .lt { font-size: 10px; }
+  .lt { font-size: 14px; }
   .lh, .lt th, .table th, .titlebar, .menu-head { font-size: 11px; }
   .locpanel h1 { font-size: 14px; }
 }
@@ -203,7 +203,7 @@ input[type=number] { width: 110px; }
   .lh { font-size: 11px; }
   .lb { height: 176px; }
   .table { font-size: 12px; }
-  .lt { font-size: 10px; }
+  .lt { font-size: 14px; }
   .lt td, .lt th, .table td, .table th { padding: 5px 6px; }
   /* dialogs */
   .backdrop { align-items: flex-end; padding: 0; }
