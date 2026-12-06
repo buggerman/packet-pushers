@@ -429,7 +429,7 @@ P.repay = function (s) {
   if (this.cash < q) return { ok: false, text: 'You need $' + fmt(q) + ' to clear this loan.', sfx: null };
   early = this.loans[i].left > 0;
   this.cash -= q; this.repaid += q; this.loans.splice(i, 1);
-  return { ok: true, text: (early ? 'Paying early? ' + SHARKS[s].name + ' adds 30 percent of the interest left. ' : '') + 'You paid $' + fmt(q) + '.', sfx: 'money' };
+  return { ok: true, text: (early ? 'Paying early? ' + SHARKS[s].name + ' adds 30 percent of the interest left. ' : '') + 'You paid $' + fmt(q) + '.', sfx: null };
 };
 
 /* ---- store ---- */
