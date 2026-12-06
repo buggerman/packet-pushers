@@ -413,8 +413,7 @@ function store() {
   function add(w, ammo) {
     var b = find(w, ammo) || { w: w, ammo: ammo, qty: 0 };
     if (!ammo) {
-      if (g.own[w]) return msgBox(g.buyWeapon(w).text, 'Super Store', 'bad');   /* rules.js refuses an owned weapon; show its message */
-      if (b.qty) return msgBox('You already own one.', 'Super Store', 'bad');
+      if (g.own[w] || b.qty) return;   /* 2.x lists neither owned weapons nor ones already in the basket */
     } else if (g.ammo[w] + (b.qty + 1) * 10 > 65000) return msgBox(NOMONEY, 'Super Store', 'bad');
     if (total() + price(b) > g.cash) return msgBox(NOMONEY, 'Super Store', 'bad');
     if (!b.qty) basket.push(b); b.qty++; draw();
@@ -426,7 +425,8 @@ function store() {
   function draw() {
     body.innerHTML = '';
     var ammos = []; PP.WEAPONS.forEach(function (W, w) { if (W.use) ammos.push(w); });
-    body.appendChild(section('Weapons:', ['Weapon', 'Price'], PP.WEAPONS.map(function (W, w) { return [W.name, fmt(g.storePrice(w))]; }), sw, 6, function (i) { sw = i; draw(); }, 'Add', function () { add(sw, false); }));
+    var wl = []; PP.WEAPONS.forEach(function (W, w) { if (!g.own[w] && !find(w, false)) wl.push(w); });   /* 2.x: owned or basketed weapons drop off the list */
+    body.appendChild(section('Weapons:', ['Weapon', 'Price'], wl.map(function (w) { return [PP.WEAPONS[w].name, fmt(g.storePrice(w))]; }), sw, 6, function (i) { sw = i; draw(); }, 'Add', function () { var w = wl[sw]; sw = -1; add(w, false); }));
     body.appendChild(section('Ammo:', ['Ammo', 'Price'], ammos.map(function (w) { return ['10 ' + PP.WEAPONS[w].ammoName.toLowerCase() + ' for ' + PP.WEAPONS[w].name, fmt(g.ammoPrice(w) * 10)]; }), sa, 5, function (i) { sa = i; draw(); }, 'Add', function () { add(ammos[sa], true); }));
     var bw = el('div'), bp = el('div', 'pane'), rm = btn('Remove', function () { basket.splice(sb, 1); sb = -1; draw(); }); rm.disabled = sb < 0;
     bw.appendChild(sec('Shopping basket:'));
@@ -441,7 +441,7 @@ function store() {
       var r = b.ammo ? g.buyAmmo(b.w, b.qty * 10) : g.buyWeapon(b.w);
       if (r.ok) last = r; else fails.push(r.text);
     });
-    d.close(); if (last) play(last.sfx); render();
+    d.close(); if (last) play('thankyou'); render();   /* 2.x: one thank-you at checkout */
     if (fails.length) msgBox(fails.join(' '), 'Super Store', 'bad');
   }
   dl = dialog({ title: 'Super Store', body: body, cls: 'wide', buttons: [{ label: 'Checkout', primary: true, fn: checkout }, { label: 'Cancel', fn: function (d) { d.close(); } }] });
