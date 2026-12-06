@@ -103,7 +103,9 @@ html[data-theme="sgb"] .win { outline: 10px solid var(--lin); box-shadow: 0 0 0 
 /* dialogs: ink title strip, 50% dither drop shadow */
 .backdrop { position: fixed; inset: 0; overflow: hidden; background: rgba(16, 25, 66, .5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
 .dlg { position: relative; isolation: isolate; background: var(--pap); border: 2px solid var(--ink); width: 100%; max-width: 480px; max-height: 94vh; max-height: 94dvh; display: flex; flex-direction: column; }
-.dlg:after { content: ""; position: absolute; z-index: -1; left: 6px; top: 6px; right: -6px; bottom: -6px; background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+.dlg:after { content: ""; position: absolute; z-index: -1; left: 6px; top: 6px; right: -6px; bottom: -6px; background: repeating-conic-gradient(var(--ink) 0 25%, transparent 0 50%) 0 0 / 4px 4px; 
+  /* only the strip that sticks out right and below: never over the dialog itself, whatever the stacking */
+  clip-path: polygon(calc(100% - 6px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 6px), calc(100% - 6px) calc(100% - 6px)); }
 .dlg.big { max-width: 580px; }
 .dlg .x { background: none; border: 2px solid var(--pap); color: var(--pap); width: 18px; height: 18px; padding: 0; cursor: pointer; font-size: 8px; line-height: 1; }
 .dlg-body { padding: 10px; overflow-y: auto; line-height: 1.7; }
