@@ -1,5 +1,7 @@
 /* Packet Pushers: Game Boy LCD skin. Colours come only from the custom properties below (data-theme on <html>). */
 @font-face { font-family: "Press Start 2P"; src: url("assets/fonts/PressStart2P-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "DSEG7"; src: url("assets/fonts/DSEG7Classic-Bold.woff2") format("woff2"); font-display: swap; }
 
 /* GBC (default): the Game Boy build's colour palette */
@@ -21,12 +23,15 @@ html[data-theme="apple2"] {
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { background: var(--lin); color: var(--ink); font: 10px/1.6 "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; overflow-x: hidden;
+body { background: var(--lin); color: var(--ink); font: 13px/1.5 "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; overflow-x: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 button, select, input, .lt tbody tr, .table tbody tr { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .menu-items button:focus-visible, .menu-head:focus-visible { outline-offset: -4px; background: var(--ink); color: var(--pap); outline-color: var(--pap); }
 html[data-theme="apple2"] body { background: #000; }
+/* Press Start 2P only for titles and labels (keeps the Game Boy look); everything you read is IBM Plex Mono */
+.titlebar, .menu-head, .logo, .lt th, .table th, .lh, .locpanel h1, .seg b { font-family: "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; font-weight: normal; }
+.titlebar { font-size: 9px; } .menu-head { font-size: 9px; } .lt th, .table th { font-size: 8px; }
 button, input, select { font: inherit; color: inherit; text-transform: inherit; border-radius: 0; }
 img, canvas { image-rendering: pixelated; }
 
@@ -55,10 +60,10 @@ img, canvas { image-rendering: pixelated; }
 .seg b { font: 10px "Press Start 2P", monospace; margin: 0 1px; }
 .lcd-row.r .seg, .lcd-row.r > span:first-child { color: var(--debt); }
 .logo { background: var(--ink); color: var(--pap); padding: 1px 4px; font-size: 8px; }
-.rack { text-align: center; padding: 8px 3px; border-bottom: 2px solid var(--lin); min-height: 30px; font-size: 8px; }
+.rack { text-align: center; padding: 8px 3px; border-bottom: 2px solid var(--lin); min-height: 30px; font-size: 12px; }
 .health { display: flex; align-items: center; gap: 4px; padding: 4px; }
-.hl { font-size: 8px; }
-.hbar { position: relative; flex: 1; height: 14px; border: 2px solid var(--ink); background: var(--pap); text-align: center; font-size: 8px; line-height: 10px; }
+.hl { font-size: 12px; }
+.hbar { position: relative; flex: 1; height: 14px; border: 2px solid var(--ink); background: var(--pap); text-align: center; font-size: 11px; line-height: 10px; }
 .hfill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--lin); }
 .hbar span { position: relative; color: var(--ink); mix-blend-mode: normal; }
 .kid { width: 16px; height: 24px; }
@@ -66,7 +71,7 @@ img, canvas { image-rendering: pixelated; }
 
 .locpanel { flex: 1; min-width: 0; }
 .locpanel h1 { font-size: 12px; margin: 3px 0 8px; font-weight: normal; }
-.locpanel h2 { font-size: 8px; margin: 0 0 6px; font-weight: normal; color: var(--lin); }
+.locpanel h2 { font-size: 12px; margin: 0 0 6px; font-weight: normal; color: var(--lin); }
 .locgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
 
 .btn { background: var(--sur); border: 2px solid var(--ink); padding: 6px 4px; min-height: 28px; cursor: pointer; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 8px; }
@@ -77,7 +82,7 @@ img, canvas { image-rendering: pixelated; }
 .btn.primary { background: var(--ink); color: var(--pap); }
 
 .sunken { background: var(--pap); border: 2px solid var(--ink); }
-.news { margin: 8px; height: 84px; overflow-y: auto; padding: 4px 6px; line-height: 1.7; font-size: 8px; }
+.news { margin: 8px; height: 84px; overflow-y: auto; padding: 4px 6px; line-height: 1.7; font-size: 13px; }
 .news div { margin-bottom: 3px; }
 .news .bad { color: var(--bad); } .news .good { color: var(--good); }
 
@@ -85,7 +90,7 @@ img, canvas { image-rendering: pixelated; }
 .lh { padding: 3px 0; font-size: 8px; } .lh.right { text-align: right; }
 .lb { height: 268px; overflow-y: auto; }
 .lb:focus-visible { outline-offset: 2px; }
-.lt { width: 100%; border-collapse: collapse; font-size: 8px; }
+.lt { width: 100%; border-collapse: collapse; font-size: 13px; }
 .lt th { background: var(--ink); color: var(--pap); padding: 3px 5px; text-align: left; font-weight: normal; position: sticky; top: 0; }
 .lt th.num, .lt td.num { text-align: right; }
 .lt td { padding: 3px 5px; cursor: default; white-space: nowrap; }
@@ -115,11 +120,11 @@ img, canvas { image-rendering: pixelated; }
 
 .art { display: flex; gap: 10px; align-items: flex-start; background: var(--sur); border: 2px solid var(--ink); padding: 8px; }
 .art canvas { width: 96px; height: 144px; flex: none; background: var(--pap); border: 2px solid var(--ink); }
-.bubble { flex: 1; background: var(--pap); border: 2px solid var(--ink); padding: 10px; line-height: 1.7; font-size: 9px; position: relative; }
+.bubble { flex: 1; background: var(--pap); border: 2px solid var(--ink); padding: 10px; line-height: 1.7; font-size: 14px; position: relative; }
 .bubble:before { content: ""; position: absolute; left: -10px; top: 18px; border: 6px solid transparent; border-right: 8px solid var(--ink); }
 .askrow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .askrow .cap { flex: 1; }
-input[type=number], input[type=text], select { border: 2px solid var(--ink); padding: 5px; background: var(--pap); min-width: 0; font-size: 9px; }
+input[type=number], input[type=text], select { border: 2px solid var(--ink); padding: 5px; background: var(--pap); min-width: 0; font-size: 14px; }
 input[type=number] { width: 110px; }
 .msg { display: flex; gap: 12px; align-items: center; padding: 4px 0; }
 .info { margin: 8px 0; }
@@ -129,8 +134,8 @@ input[type=number] { width: 110px; }
 .good { color: var(--good); } .bad { color: var(--bad); }
 .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
 .tabs .btn.on { background: var(--ink); color: var(--pap); }
-.log { height: 84px; overflow-y: auto; background: var(--pap); border: 2px solid var(--ink); padding: 4px 6px; margin-top: 8px; font-size: 8px; }
-.table { width: 100%; border-collapse: collapse; font-size: 8px; }
+.log { height: 84px; overflow-y: auto; background: var(--pap); border: 2px solid var(--ink); padding: 4px 6px; margin-top: 8px; font-size: 13px; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table th { background: var(--ink); color: var(--pap); text-align: left; font-weight: normal; padding: 3px 5px; }
 .table td { padding: 3px 5px; cursor: default; }
 .table tbody tr:nth-child(odd) td { background: var(--sur); }
@@ -139,7 +144,7 @@ input[type=number] { width: 110px; }
 .scroll { max-height: 190px; overflow-y: auto; border: 2px solid var(--ink); margin-bottom: 8px; }
 .chart { display: flex; align-items: flex-end; gap: 6px; height: 150px; padding: 18px 6px 4px; background: var(--pap); border: 2px solid var(--ink); margin: 8px 0; }
 .chart .b { flex: 1; background: var(--ink); position: relative; min-height: 2px; }
-.chart .b span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 7px; white-space: nowrap; }
+.chart .b span { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
 .chart .b.none { background: var(--lin); }
 
 /* The original block-letter logo: solid letters in ink, box-drawing shadows in the theme's accent. Monospace with box glyphs, scaled to fit. */
@@ -158,8 +163,9 @@ input[type=number] { width: 110px; }
   .btncol .btn:nth-child(3) { margin-bottom: 0; }
   .btncol .btn { padding: 8px 4px; }
   .lb { height: 240px; }
-  body { font-size: 12px; }
-  .btn, .news, .lt, .table, .lh, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 10px; }
+  body { font-size: 14px; }
+  .btn, .news, .lt, .table, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 14px; }
+  .lh, .lt th, .table th { font-size: 9px; }
   .locpanel h1 { font-size: 14px; }
 }
 
