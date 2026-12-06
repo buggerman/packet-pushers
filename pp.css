@@ -255,3 +255,6 @@ input[type=number] { width: 110px; }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* A pair facing each other: the art faces left, so the left kidney is mirrored to face inward. */
+#kid1 { transform: scaleX(-1); }
