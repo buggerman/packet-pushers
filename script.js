@@ -54,12 +54,13 @@ function drawPortrait(c, name, frame) {
   ctx.putImageData(im, 0, 0);
 }
 function redrawPortraits() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-por]'), function (c) { drawPortrait(c, c.getAttribute('data-por'), 0); }); }
+var THEMES = { gbc: 'GBC', dmg: 'DMG', apple2: 'APPLE II' };
 function setTheme(t) {
-  if (t !== 'dmg' && t !== 'apple2') t = 'gbc';
+  if (!THEMES[t]) t = 'gbc';
   document.documentElement.setAttribute('data-theme', t);
   tryLS(function () { localStorage.setItem('packetPushersTheme', t); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) {
-    var on = b.getAttribute('data-theme-set') === t; b.textContent = (on ? '● ' : '○ ') + b.getAttribute('data-theme-set').toUpperCase();
+    var on = b.getAttribute('data-theme-set') === t; b.textContent = (on ? '● ' : '○ ') + THEMES[b.getAttribute('data-theme-set')];
   });
   redrawPortraits();
 }
@@ -566,7 +567,9 @@ function newGame(first) {
   var r1 = el('div', 'askrow'); r1.appendChild(el('span', 'cap', 'Your name:')); r1.appendChild(nm);
   var cs = el('select'); PP.CITIES.forEach(function (c, i) { var o = el('option', null, c.name); o.value = i; cs.appendChild(o); });
   var r2 = el('div', 'askrow'); r2.appendChild(el('span', 'cap', 'City:')); r2.appendChild(cs);
-  body.appendChild(el('div', 'info', 'You owe $5,500 to Honest Harry and have $2,000 in cash. How long do you want to play?')); body.appendChild(r1); body.appendChild(el('div', 'info', 'Game length:')); body.appendChild(tabs); body.appendChild(r2);
+  var r3 = el('div', 'askrow'); r3.appendChild(el('span', 'cap', 'Theme:'));   /* reachable before any game: the menu bar sits behind this dialog */
+  Object.keys(THEMES).forEach(function (k) { var b = btn((document.documentElement.getAttribute('data-theme') || 'gbc') === k ? '● ' + THEMES[k] : '○ ' + THEMES[k], function () { setTheme(k); }); b.setAttribute('data-theme-set', k); r3.appendChild(b); });
+  body.appendChild(el('div', 'info', 'You owe $5,500 to Honest Harry and have $2,000 in cash. How long do you want to play?')); body.appendChild(r1); body.appendChild(el('div', 'info', 'Game length:')); body.appendChild(tabs); body.appendChild(r2); body.appendChild(r3);
   dialog({ title: 'New Game', body: body, closable: !!game && !game.over, buttons: [
     { label: 'Start', primary: true, fn: function (d) { var name = nm.value.trim() || 'Dealer'; tryLS(function () { localStorage.setItem('packetPushersPlayerName', name); }); d.close(); startGame(name, len, +cs.value); } },
     { label: 'High Scores', fn: function () { scoresDialog(len, -1); } }] });
