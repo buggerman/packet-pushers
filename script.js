@@ -192,8 +192,8 @@ function render() {
   var m = $('market'); m.innerHTML = '';
   for (var d = 0; d < PP.NDRUG; d++) if (g.price[d]) (function (d) {
     var p = g.price[d], tr = el('tr', d === selM ? 'sel' : ''), ar = el('td', 'ar');
-    var cls = !g.last[d] ? '' : p > g.last[d] ? 'up' : p < g.last[d] ? 'dn' : 'eq';
-    var sp = el('span', cls, !g.last[d] ? '' : p > g.last[d] ? '▲' : p < g.last[d] ? '▼' : '↔'); ar.appendChild(sp);
+    var cls = g.mk[d] ? 'ev' : !g.last[d] ? '' : p > g.last[d] ? 'up' : p < g.last[d] ? 'dn' : 'eq';   /* 2.x: "!" marks today's bust/addict spike or crash */
+    var sp = el('span', cls, g.mk[d] ? '!' : !g.last[d] ? '' : p > g.last[d] ? '▲' : p < g.last[d] ? '▼' : '↔'); ar.appendChild(sp);
     tr.appendChild(ar); tr.appendChild(el('td', null, PP.DRUGS[d])); tr.appendChild(el('td', 'num', fmt(p)));
     tr.setAttribute('data-d', d); tr.onclick = function () { selM = d; selC = -1; render(); };
     tr.ondblclick = function () { selM = d; buyDrug(); };
