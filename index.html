@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="gbc">
 <head>
+    <script>try{var t=localStorage.getItem("packetPushersTheme");if(t==="dmg"||t==="sgb")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     
     <!-- Primary Meta Tags -->
     <title>Packet Pushers - Retro Terminal Drug Trading Game | Play Free Online</title>
@@ -47,12 +48,6 @@
     <!-- Canonical URL -->
     <link rel="canonical" href="https://packetpushers.app/">
     
-    <!-- Preconnect for Performance -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    
-    <!-- Roboto Mono and JetBrains Mono Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -139,255 +134,103 @@
     </script>
     
     <!-- CSS -->
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- Preload Critical Resources -->
+    <link rel="stylesheet" href="pp.css">
+    <link rel="preload" href="rules.js" as="script">
     <link rel="preload" href="script.js" as="script">
-    <link rel="preload" href="style.css" as="style">
 </head>
 <body>
-    <div class="container">
-        <!-- Loading Screen -->
-        <div class="loading-screen" id="loadingScreen">
-            <div class="loading-spinner"></div>
-            <div class="loading-text">Initializing Terminal Market...</div>
-            <div class="loading-progress">
-                <div class="loading-progress-bar" id="loadingProgressBar" style="width: 0%"></div>
-            </div>
-        </div>
+    <div class="loading-screen" id="loadingScreen"><div class="loading-text">Initializing Terminal Market...</div></div>
 
-        <!-- Connection Status Indicator -->
-        <div class="connection-status online" id="connectionStatus" style="display: none;">
-            🟢 ONLINE
-        </div>
+    <pre class="ascii-logo" aria-label="Packet Pushers">██████<span class="sh">╗</span>  █████<span class="sh">╗</span>  ██████<span class="sh">╗</span>██<span class="sh">╗</span>  ██<span class="sh">╗</span>███████<span class="sh">╗</span>████████<span class="sh">╗</span>
+██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">╔════╝</span>██<span class="sh">║</span> ██<span class="sh">╔╝</span>██<span class="sh">╔════╝╚══</span>██<span class="sh">╔══╝</span>
+██████<span class="sh">╔╝</span>███████<span class="sh">║</span>██<span class="sh">║</span>     █████<span class="sh">╔╝</span> █████<span class="sh">╗</span>     ██<span class="sh">║</span>   
+██<span class="sh">╔═══╝</span> ██<span class="sh">╔══</span>██<span class="sh">║</span>██<span class="sh">║</span>     ██<span class="sh">╔═</span>██<span class="sh">╗</span> ██<span class="sh">╔══╝</span>     ██<span class="sh">║</span>   
+██<span class="sh">║</span>     ██<span class="sh">║</span>  ██<span class="sh">║╚</span>██████<span class="sh">╗</span>██<span class="sh">║</span>  ██<span class="sh">╗</span>███████<span class="sh">╗</span>   ██<span class="sh">║</span>   
+<span class="sh">╚═╝</span>     <span class="sh">╚═╝</span>  <span class="sh">╚═╝</span> <span class="sh">╚═════╝╚═╝</span>  <span class="sh">╚═╝╚══════╝</span>   <span class="sh">╚═╝</span>   
 
-        <header class="game-header">
-            <pre class="header-ascii">
-██████╗  █████╗  ██████╗██╗  ██╗███████╗████████╗
-██╔══██╗██╔══██╗██╔════╝██║ ██╔╝██╔════╝╚══██╔══╝
-██████╔╝███████║██║     █████╔╝ █████╗     ██║   
-██╔═══╝ ██╔══██║██║     ██╔═██╗ ██╔══╝     ██║   
-██║     ██║  ██║╚██████╗██║  ██╗███████╗   ██║   
-╚═╝     ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝   
-
-██████╗ ██╗   ██╗███████╗██╗  ██╗███████╗██████╗ ███████╗
-██╔══██╗██║   ██║██╔════╝██║  ██║██╔════╝██╔══██╗██╔════╝
-██████╔╝██║   ██║███████╗███████║█████╗  ██████╔╝███████╗
-██╔═══╝ ██║   ██║╚════██║██╔══██║██╔══╝  ██╔══██╗╚════██║
-██║     ╚██████╔╝███████║██║  ██║███████╗██║  ██║███████║
-╚═╝      ╚═════╝ ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝
+██████<span class="sh">╗</span> ██<span class="sh">╗</span>   ██<span class="sh">╗</span>███████<span class="sh">╗</span>██<span class="sh">╗</span>  ██<span class="sh">╗</span>███████<span class="sh">╗</span>██████<span class="sh">╗</span> ███████<span class="sh">╗</span>
+██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">║</span>   ██<span class="sh">║</span>██<span class="sh">╔════╝</span>██<span class="sh">║</span>  ██<span class="sh">║</span>██<span class="sh">╔════╝</span>██<span class="sh">╔══</span>██<span class="sh">╗</span>██<span class="sh">╔════╝</span>
+██████<span class="sh">╔╝</span>██<span class="sh">║</span>   ██<span class="sh">║</span>███████<span class="sh">╗</span>███████<span class="sh">║</span>█████<span class="sh">╗</span>  ██████<span class="sh">╔╝</span>███████<span class="sh">╗</span>
+██<span class="sh">╔═══╝</span> ██<span class="sh">║</span>   ██<span class="sh">║╚════</span>██<span class="sh">║</span>██<span class="sh">╔══</span>██<span class="sh">║</span>██<span class="sh">╔══╝</span>  ██<span class="sh">╔══</span>██<span class="sh">╗╚════</span>██<span class="sh">║</span>
+██<span class="sh">║</span>     <span class="sh">╚</span>██████<span class="sh">╔╝</span>███████<span class="sh">║</span>██<span class="sh">║</span>  ██<span class="sh">║</span>███████<span class="sh">╗</span>██<span class="sh">║</span>  ██<span class="sh">║</span>███████<span class="sh">║</span>
+<span class="sh">╚═╝</span>      <span class="sh">╚═════╝</span> <span class="sh">╚══════╝╚═╝</span>  <span class="sh">╚═╝╚══════╝╚═╝</span>  <span class="sh">╚═╝╚══════╝</span>
             </pre>
-            <div class="subtitle" id="gameSubtitle">Terminal Market v2.5.1</div>
-        </header>
+    <div class="win" id="win">
+        <div class="titlebar"><span id="winTitle">Packet Pushers</span></div>
+        <div class="menubar" id="menubar">
+            <button type="button" class="menu-burger" id="menuBurger" aria-label="Menu" aria-expanded="false">&#9776;</button>
+            <div class="menu"><button type="button" class="menu-head">File</button>
+                <div class="menu-items">
+                    <button type="button" onclick="ui.newGame()">New Game</button>
+                    <button type="button" onclick="ui.scores()">High Scores</button>
+                    <button type="button" onclick="ui.global()">Global Leaderboard</button>
+                    <hr>
+                    <button type="button" onclick="ui.exit()">Exit</button>
+                </div></div>
+            <div class="menu"><button type="button" class="menu-head">View</button>
+                <div class="menu-items"><button type="button" onclick="ui.history()">Price History</button>
+                    <hr><div class="sub">Theme</div>
+                    <button type="button" data-theme-set="dmg" onclick="ui.theme('dmg')">DMG</button>
+                    <button type="button" data-theme-set="sgb" onclick="ui.theme('sgb')">SGB</button>
+                    <button type="button" data-theme-set="gbc" onclick="ui.theme('gbc')">GBC</button></div></div>
+            <div class="menu"><button type="button" class="menu-head">Help</button>
+                <div class="menu-items">
+                    <button type="button" onclick="ui.howto()">How to play</button>
+                    <button type="button" onclick="ui.about()">About</button>
+                </div></div>
+        </div>
 
-        <main class="start-screen" id="startScreen">
-            <div class="start-content">
-                <div class="game-title">
-                    <pre class="ascii-title">
-██████╗  █████╗  ██████╗██╗  ██╗███████╗████████╗
-██╔══██╗██╔══██╗██╔════╝██║ ██╔╝██╔════╝╚══██╔══╝
-██████╔╝███████║██║     █████╔╝ █████╗     ██║   
-██╔═══╝ ██╔══██║██║     ██╔═██╗ ██╔══╝     ██║   
-██║     ██║  ██║╚██████╗██║  ██╗███████╗   ██║   
-╚═╝     ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝   ╚═╝   
-
-██████╗ ██╗   ██╗███████╗██╗  ██╗███████╗██████╗ ███████╗
-██╔══██╗██║   ██║██╔════╝██║  ██║██╔════╝██╔══██╗██╔════╝
-██████╔╝██║   ██║███████╗███████║█████╗  ██████╔╝███████╗
-██╔═══╝ ██║   ██║╚════██║██╔══██║██╔══╝  ██╔══██╗╚════██║
-██║     ╚██████╔╝███████║██║  ██║███████╗██║  ██║███████║
-╚═╝      ╚═════╝ ╚══════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝
-                    </pre>
-                    <p class="game-subtitle">Terminal Market Simulator</p>
-                    <div class="game-description">
-                        <p>Pay off your $5,000 debt and build your fortune in 30 days.</p>
-                        <p>Navigate the dangerous world of street commerce.</p>
-                    </div>
-                </div>
-                
-                <nav class="start-actions" role="navigation" aria-label="Game menu">
-                    <button class="start-btn primary" onclick="startNewGame()" aria-label="Start a new game">
-                        🎮 NEW GAME
-                    </button>
-                    <button class="start-btn secondary" id="continueBtn" onclick="continueGame()" style="display: none;" aria-label="Continue saved game">
-                        ⏯️ CONTINUE
-                    </button>
-                    <button class="start-btn secondary" onclick="showStartLeaderboard()" aria-label="View high scores">
-                        🏆 HIGH SCORES
-                    </button>
-                </nav>
-                
-                <section class="start-leaderboard" id="startLeaderboard">
-                    <h3>TOP DEALERS</h3>
-                    <div class="start-leaderboard-list" id="startLeaderboardList">
-                        <div class="no-scores">No scores yet - be the first!</div>
-                    </div>
-                </section>
-                
-                <footer class="start-footer">
-                    <div class="controls-info">
-                        <p><strong>Desktop:</strong> Click to interact with all elements</p>
-                        <p><strong>Mobile:</strong> Tap to interact with all elements</p>
-                    </div>
-                    
-                    <!-- SEO Content -->
-                    <div class="seo-content" style="position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden;">
-                        <h2>Play the Best Retro Terminal Drug Trading Game Online</h2>
-                        <p>Packet Pushers is the ultimate browser-based drug trading simulation game inspired by the classic Dope Wars. Experience the thrill of street commerce in a nostalgic 80s terminal interface.</p>
-                        <h3>Game Features:</h3>
-                        <ul>
-                            <li>Dynamic market pricing and trading mechanics</li>
-                            <li>Weapons shop with unique combat system</li>
-                            <li>Clothes shop to increase carrying capacity</li>
-                            <li>Banking system for financial management</li>
-                            <li>Random events and police encounters</li>
-                            <li>Travel between multiple city locations</li>
-                            <li>Retro terminal aesthetic with authentic sounds</li>
-                            <li>Mobile-responsive design for all devices</li>
-                            <li>Local leaderboard system</li>
-                            <li>Purchase confirmation dialogs</li>
-                        </ul>
-                        <h3>How to Play:</h3>
-                        <p>Start with $2,000 cash and $5,000 debt. Buy drugs when prices are low, sell when high. Travel between cities to find the best deals. Avoid police raids and manage your inventory carefully. Pay off your debt and build your criminal empire within 30 days.</p>
-                        <h3>Game Categories:</h3>
-                        <p>Strategy game, economic simulation, retro browser game, terminal-style interface, drug trading simulator, market analysis game, financial management game, 80s nostalgia game.</p>
-                    </div>
-                </footer>
+        <div class="top">
+            <div class="databank" id="databank">
+                <div class="lcd-row"><span>Day:</span><span class="seg" id="vDay"></span><span class="logo">DATABANK</span></div>
+                <div class="lcd-row"><span>Cash:</span><span class="seg" id="vCash"></span></div>
+                <div class="lcd-row"><span>Bank:</span><span class="seg" id="vBank"></span></div>
+                <div class="lcd-row r"><span>Debt:</span><span class="seg" id="vDebt"></span></div>
+                <div class="rack" id="vRack">WEAPON RACK: EMPTY</div>
+                <div class="health"><span class="hl">HEALTH:</span><div class="hbar"><div class="hfill" id="vHealthFill"></div><span id="vHealth">100%</span></div>
+                    <canvas class="kid" id="kid1" width="32" height="48" data-por="kidney"></canvas><canvas class="kid" id="kid2" width="32" height="48" data-por="kidney"></canvas></div>
             </div>
-        </main>
-
-        <div class="game-layout" id="gameLayout" style="display: none;">
-            <!-- Compact Status Display -->
-            <div class="main-panel" role="region" aria-label="Game Log and Messages">
-                <div class="game-output" id="gameOutput" role="log" aria-live="polite" aria-label="Game messages and events" tabindex="0">
-                    <div class="status-summary">
-                        <div class="debt-warning">💀 Debt: $5,000</div>
-                        <div class="time-remaining">⏰ 30 days left</div>
-                    </div>
-                </div>
-                
-                <!-- Action buttons fixed at bottom of left column -->
-                <div class="desktop-controls" id="desktopControls" role="region" aria-label="Game Actions">
-                    <nav class="desktop-actions" role="navigation" aria-label="Primary game controls">
-                        <button class="action-btn" onclick="enterTravelMode()">✈️ TRAVEL</button>
-                        <button class="action-btn" onclick="showDebtManagement()">🏦 DEBT</button>
-                        <button class="action-btn" onclick="showChartsModal()">📊 CHARTS</button>
-                        <button class="action-btn" onclick="toggleMenu()">⚙️ MENU</button>
-                    </nav>
-                    
-                    <!-- Location Services -->
-                    <div class="location-services" id="locationServices" role="region" aria-label="Location Services">
-                        <button class="action-btn service" id="weaponShopBtn" onclick="visitWeaponShop()" style="display: none;">🔫 WEAPONS</button>
-                        <button class="action-btn service" id="clothesShopBtn" onclick="visitCoatShop()" style="display: none;">🧥 CLOTHES</button>
-                        <button class="action-btn service" id="bankBtn" onclick="showBankInterface()" style="display: none;">🏦 BANK</button>
-                        <button class="action-btn service" id="hospitalBtn" onclick="visitHospital()" style="display: none;">🏥 HOSPITAL</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Compact Player Info -->
-            <div class="stats-panel" role="region" aria-label="Player Status Information">
-                <div class="player-status-section">
-                    <h3 id="player-status-heading">STATUS</h3>
-                    <div class="stat-line">
-                        <span class="stat-label">📅 Day:</span>
-                        <span class="stat-value" id="currentDay">1/30</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">💰 Cash:</span>
-                        <span class="stat-value" id="playerCash">$2,000</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">🏦 Bank:</span>
-                        <span class="stat-value" id="playerBank">$0</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">💀 Debt:</span>
-                        <span class="stat-value debt" id="playerDebt">$5,000</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">💎 Net Worth:</span>
-                        <span class="stat-value" id="playerNetWorth">($3,000)</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">❤️ Health:</span>
-                        <span class="stat-value" id="playerHealth">100%</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">📍 Location:</span>
-                        <span class="stat-value" id="currentLocation">Brooklyn Docks</span>
-                    </div>
-                    <div class="stat-line">
-                        <span class="stat-label">🎒 Inventory:</span>
-                        <span class="stat-value" id="inventorySpace">0/100</span>
-                    </div>
-                </div>
-
-                <!-- Compact Inventory -->
-                <div class="inventory-panel" role="region" aria-label="Player Inventory">
-                    <h3 id="inventory-heading">INVENTORY</h3>
-                    <div class="inventory-list" id="inventoryList" role="list" aria-labelledby="inventory-heading" aria-live="polite">
-                        <div class="empty-inventory" role="status">No items</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Compact Market -->
-            <div class="market-panel" role="region" aria-label="Current Market Prices">
-                <h3 id="market-prices-heading">MARKET</h3>
-                <div class="market-list" id="marketPrices" role="list" aria-labelledby="market-prices-heading" aria-live="polite">
-                    <!-- Market prices will be populated by JavaScript -->
-                </div>
+            <div class="locpanel">
+                <h1 id="vCity">New York, U.S.A.</h1>
+                <h2 id="vFrom">Subway from Bronx:</h2>
+                <div class="locgrid" id="locGrid"></div>
+                <button type="button" class="btn wide" id="airportBtn"></button>
             </div>
         </div>
 
-        <div class="game-menu" id="gameMenu" style="display: none;">
-            <div class="menu-content">
-                <h2>GAME MENU</h2>
-                <button class="menu-btn" onclick="newGame()">New Game</button>
-                <button class="menu-btn" onclick="saveGame()">Save Game</button>
-                <button class="menu-btn" onclick="loadGame()">Load Game</button>
-                <button class="menu-btn" onclick="showLeaderboard()">Leaderboard</button>
-                <button class="menu-btn" onclick="closeMenu()">Resume</button>
-            </div>
-        </div>
+        <div class="news sunken" id="news" role="log" aria-live="polite" tabindex="0"></div>
 
-        <div class="leaderboard" id="leaderboard" style="display: none;">
-            <div class="leaderboard-content">
-                <h2>HIGH SCORES</h2>
-                <div class="leaderboard-note">
-                    (Local scores stored in your browser)
-                </div>
-                <div class="leaderboard-list" id="leaderboardList">
-                    <!-- Leaderboard will be populated by JavaScript -->
-                </div>
-                <button class="menu-btn" onclick="closeLeaderboard()">Close</button>
+        <div class="lists">
+            <div class="col">
+                <div class="lh">Available drugs:</div>
+                <div class="lb sunken"><table class="lt"><thead><tr><th class="ar"></th><th>Drug</th><th class="num">Price</th></tr></thead><tbody id="market"></tbody></table></div>
             </div>
-        </div>
-
-        <div class="mobile-modal" id="mobileModal" style="display: none;">
-            <div class="mobile-modal-content">
-                <div class="modal-header">
-                    <h3 id="modalTitle">SELECT ITEM</h3>
-                    <button class="modal-close" onclick="closeMobileModal()">✕</button>
-                </div>
-                <div class="modal-body" id="modalBody">
-                    <!-- Modal content will be populated by JavaScript -->
-                </div>
+            <div class="btncol" id="btncol">
+                <button type="button" class="btn" id="bDump">Dump</button>
+                <button type="button" class="btn" id="bBuy">Buy &gt;&gt;</button>
+                <button type="button" class="btn" id="bSell">&lt;&lt; Sell</button>
+                <button type="button" class="btn" id="bHist">Price History</button>
+                <button type="button" class="btn" id="bFin">Finances</button>
+                <button type="button" class="btn" id="bStore">Store</button>
+                <button type="button" class="btn" id="bHosp">Hospital</button>
+                <button type="button" class="btn" id="bNew">New Game</button>
             </div>
-        </div>
-
-        <!-- Error Container -->
-        <div class="error-container" id="errorContainer" style="display: none;">
-            <div class="error-title" id="errorTitle">Error</div>
-            <div class="error-description" id="errorDescription">Something went wrong. Please try again.</div>
-            <div class="error-actions">
-                <button class="error-btn" id="errorRetryBtn" onclick="retryLastAction()">RETRY</button>
-                <button class="error-btn secondary" id="errorDismissBtn" onclick="dismissError()">DISMISS</button>
+            <div class="col">
+                <div class="lh right">Trenchcoat space: <span id="vSpace">100/100</span></div>
+                <div class="lb sunken"><table class="lt"><thead><tr><th>Drug</th><th class="num">Qty</th><th class="num">Price</th></tr></thead><tbody id="coat"></tbody></table></div>
             </div>
         </div>
     </div>
 
+    <div id="dialogs"></div>
+
+    <div class="seo-content" style="position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden;">
+        <h2>Packet Pushers: a Dope Wars style trading game</h2>
+        <p>Packet Pushers is a browser remake of the classic Dope Wars (Beermat). Start with $2,000 cash and a $5,500 debt to Honest Harry. Buy low, sell high, dodge Officer Hardass, and pay back the loan sharks. Games last 15, 30, 60 or 90 days, with a local high score list for each.</p>
+    </div>
+
+    <script src="portraits.js"></script>
+    <script src="rules.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
