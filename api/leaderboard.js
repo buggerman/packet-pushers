@@ -10,46 +10,16 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 // Anti-cheat validation functions
 function validateScore(gameData) {
-  const { score, day, startTime, endTime, gameEvents, playerStats } = gameData;
-  
-  // Basic validation rules
-  const gameMinutes = (endTime - startTime) / (1000 * 60);
-  const maxPossibleScore = 1000000; // Reasonable maximum
-  
-  // Rule 1: Game must take reasonable time (at least 5 minutes)
-  if (gameMinutes < 5) {
-    return { valid: false, reason: 'Game completed too quickly' };
-  }
-  
-  // Rule 2: Score must be within reasonable bounds
-  if (score > maxPossibleScore || score < -10000) {
-    return { valid: false, reason: 'Score outside reasonable bounds' };
-  }
-  
-  // Rule 3: Day progression must make sense
-  if (day < 1 || day > 30) {
-    return { valid: false, reason: 'Invalid day progression' };
-  }
-  
-  // Rule 4: Player must have ended with reasonable debt status
-  const { debt, cash } = playerStats;
-  const netWorth = cash - debt;
-  if (Math.abs(netWorth - score) > 1000) {
-    return { valid: false, reason: 'Score doesn\'t match net worth' };
-  }
-  
-  // Rule 5: Check for impossible progression patterns
-  if (gameEvents && gameEvents.length > 0) {
-    // Validate event sequence makes sense
-    const eventTypes = gameEvents.map(e => e.type);
-    const uniqueEvents = [...new Set(eventTypes)];
-    
-    // Must have some market activity
-    if (!uniqueEvents.some(type => ['buy', 'sell', 'travel'].includes(type))) {
-      return { valid: false, reason: 'No market activity detected' };
-    }
-  }
-  
+  const { score, day, gameLength, startTime, endTime, playerStats } = gameData || {};
+  // Beermat 2.x rules (packet-pushers rules.js): lengths 15/30/60/90, score = cash + bank - debt, money capped at $999,999,999.
+  if (![15, 30, 60, 90].includes(gameLength)) return { valid: false, reason: 'Invalid game length' };
+  if (!Number.isInteger(day) || day < 1 || day > gameLength + 1) return { valid: false, reason: 'Invalid day' };
+  const seconds = (endTime - startTime) / 1000;
+  if (!(seconds >= gameLength * 4)) return { valid: false, reason: 'Game completed too quickly' };
+  const { cash, bank, debt } = playerStats || {};
+  if (![cash, bank, debt, score].every(Number.isFinite)) return { valid: false, reason: 'Missing stats' };
+  if (cash < 0 || bank < 0 || debt < 0 || cash > 999999999 || bank > 999999999 || debt > 1000000000) return { valid: false, reason: 'Stats outside game limits' };
+  if (Math.abs(cash + bank - debt - score) > 1) return { valid: false, reason: "Score doesn't match cash + bank - debt" };
   return { valid: true };
 }
 
@@ -93,13 +63,14 @@ module.exports = async function handler(req, res) {
 }
 
 async function getLeaderboard(req, res) {
-  const { limit = 100, timeframe = 'all' } = req.query;
+  const { limit = 100, timeframe = 'all', length = '30' } = req.query;
   
   let query = supabase
     .from('leaderboard')
-    .select('*')
+    .select('player_name, score, day, game_length, created_at')
+    .eq('game_length', [15, 30, 60, 90].includes(+length) ? +length : 30)
     .order('score', { ascending: false })
-    .limit(parseInt(limit));
+    .limit(Math.min(parseInt(limit) || 100, 100));
   
   // Add timeframe filtering
   if (timeframe === 'daily') {
@@ -127,13 +98,9 @@ async function getLeaderboard(req, res) {
 }
 
 async function submitScore(req, res) {
-  const { playerName, gameData, clientHash } = req.body;
-  
-  // Validate required fields
-  if (!playerName || !gameData || !clientHash) {
-    return res.status(400).json({ 
-      error: 'Missing required fields: playerName, gameData, clientHash' 
-    });
+  const { playerName, gameData } = req.body || {};
+  if (!playerName || !gameData) {
+    return res.status(400).json({ error: 'Missing required fields: playerName, gameData' });
   }
   
   // Validate player name
@@ -153,23 +120,16 @@ async function submitScore(req, res) {
   }
   
   // Verify hash matches
-  const serverHash = calculateScoreHash(gameData);
-  if (clientHash !== serverHash) {
-    return res.status(400).json({ 
-      error: 'Score verification failed',
-      reason: 'Data integrity check failed'
-    });
-  }
-  
-  // Rate limiting: Check if player has submitted recently
+  const serverHash = calculateScoreHash(gameData);   // stored for auditing; a client-sent hash proves nothing, so none is required
+
   const recentSubmission = await supabase
     .from('leaderboard')
     .select('created_at')
     .eq('player_name', playerName)
     .gte('created_at', new Date(Date.now() - 5 * 60 * 1000).toISOString()) // 5 minutes ago
-    .single();
+    .limit(1);
   
-  if (recentSubmission.data) {
+  if (recentSubmission.data && recentSubmission.data.length) {
     return res.status(429).json({ 
       error: 'Rate limit exceeded',
       reason: 'Please wait 5 minutes between submissions'
@@ -181,7 +141,8 @@ async function submitScore(req, res) {
     player_name: playerName,
     score: gameData.score,
     day: gameData.day,
-    net_worth: gameData.playerStats.cash - gameData.playerStats.debt,
+    game_length: gameData.gameLength,
+    net_worth: gameData.playerStats.cash + gameData.playerStats.bank - gameData.playerStats.debt,
     game_duration_minutes: Math.round((gameData.endTime - gameData.startTime) / (1000 * 60)),
     verification_hash: serverHash,
     game_version: gameData.version || '2.5.1',
