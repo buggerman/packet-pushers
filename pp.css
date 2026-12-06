@@ -30,7 +30,7 @@ button, select, input, .lt tbody tr, .table tbody tr { touch-action: manipulatio
 .menu-items button:focus-visible, .menu-head:focus-visible { outline-offset: -4px; background: var(--ink); color: var(--pap); outline-color: var(--pap); }
 html[data-theme="apple2"] body { background: #000; }
 /* Press Start 2P only for titles and labels (keeps the Game Boy look); everything you read is IBM Plex Mono */
-.titlebar, .menu-head, .logo, .lt th, .table th, .lh, .locpanel h1, .seg b { font-family: "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; font-weight: normal; }
+.titlebar, .menu-head, .logo, .sec, .fin-r h3, .lt th, .table th, .lh, .locpanel h1, .seg b { font-family: "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; font-weight: normal; }
 .titlebar { font-size: 11px; } .menu-head { font-size: 11px; } .lt th, .table th { font-size: 10px; }
 button, input, select { font: inherit; color: inherit; text-transform: inherit; border-radius: 0; }
 img, canvas { image-rendering: pixelated; }
@@ -264,3 +264,36 @@ input[type=number] { width: 110px; }
 
 /* A pair facing each other: the art faces left, so the left kidney is mirrored to face inward. */
 #kid1 { transform: scaleX(-1); }
+
+/* ---------- finances, super store, hospital (2.x layouts) ---------- */
+.dlg.wide { max-width: 680px; }
+.sec { font-size: 11px; line-height: 1.4; margin: 10px 0 5px; } .sec:first-child { margin-top: 0; }
+.tbox { --rh: 17px; --hh: 22px; height: calc(var(--n) * var(--rh) + var(--hh)); overflow-y: auto; border: 2px solid var(--ink); background: var(--pap); flex: 1; min-width: 0; }
+.tbox .lt td { padding-top: 1px; padding-bottom: 1px; }
+.pane { display: flex; gap: 8px; align-items: flex-start; } .pane > .btn { flex: none; width: 84px; }
+.rrow { display: flex; justify-content: flex-end; margin-top: 6px; }
+.fin { display: grid; grid-template-columns: 1fr 190px; gap: 12px; }
+.fin-l { min-width: 0; }
+.cbrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.cbrow .sec { margin: 0; width: 56px; }
+.cbrow input { flex: 1 1 80px; width: 80px; border: 2px solid var(--ink); padding: 4px 6px; background: var(--pap); font-size: 14px; }
+.cbrow .btn { flex: 0 0 auto; padding: 4px 8px; font-size: 12px; }
+.note { font-size: 12px; margin: 6px 0; }
+.fin .askrow .cap { font-weight: 600; font-size: 13px; } .fin .askrow input { width: 100px; flex: none; }
+.fin-r { text-align: center; }
+.fin-r h3 { font-size: 11px; line-height: 1.5; margin: 4px 0 8px; min-height: 34px; }
+.fin-r canvas.big1 { width: 100%; max-width: 190px; aspect-ratio: 2 / 3; height: auto; background: var(--pap); border: 2px solid var(--ink); }
+.gv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--sur); border: 2px solid var(--ink); }
+.gv canvas { width: 100%; height: auto; aspect-ratio: 2 / 3; background: var(--pap); }
+.store .pane { align-items: flex-start; }
+.caps .bubble, .caps .cap { text-transform: uppercase; font-weight: 700; }
+.caps .askrow { margin-top: 14px; }
+@media (pointer: coarse) { .tbox { --rh: 34px; --hh: 26px; } .tbox .lt td { padding-top: 8px; padding-bottom: 8px; } }
+@media (max-width: 599px) {
+  .tbox { --rh: 28px; --hh: 24px; } .tbox .lt td { padding-top: 5px; padding-bottom: 5px; }
+  .fin { grid-template-columns: 1fr; } .fin-r { order: -1; }
+  .fin-r canvas.big1 { max-width: 110px; } .fin-r h3 { min-height: 0; }
+  .gv { grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 2px; }
+  .pane > .btn { width: 64px; }
+}
+@media (max-width: 599px) and (pointer: coarse) { .tbox { --rh: 36px; } }

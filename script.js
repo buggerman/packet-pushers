@@ -75,7 +75,7 @@ function portrait(por) {
 var stack = [];
 // o: title, body (node or string), buttons [{label, fn, primary}], closable, big, shake, onCancel
 function dialog(o) {
-  var back = el('div', 'backdrop'), d = el('div', 'dlg' + (o.big ? ' big' : '') + (o.shake ? ' shake' : ''));
+  var back = el('div', 'backdrop'), d = el('div', 'dlg' + (o.big ? ' big' : '') + (o.cls ? ' ' + o.cls : '') + (o.shake ? ' shake' : ''));
   d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
   var tb = el('div', 'titlebar'); tb.appendChild(el('span', null, o.title || ''));
   var api = { el: d, close: function () { var i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1); back.remove(); } };
@@ -150,14 +150,14 @@ function numBox(o) {
     }
     input.oninput = upd;
     var ask = el('div', 'askrow'); ask.appendChild(el('span', 'cap', o.prompt)); ask.appendChild(input);
-    var body = el('div');
+    var body = el('div', o.caps ? 'caps' : '');
     if (o.art) { body.appendChild(artBody(o.art, o.bubble)); }
     body.appendChild(ask); body.appendChild(info);
     var close = function (n) { return function (d) { d.close(); res(n); }; };
     dialog({ title: o.title, body: body, onCancel: function () { res(0); }, buttons: [
       { label: 'OK', primary: true, fn: function (d) { var n = v(); d.close(); res(n); } },
-      { label: 'Max', fn: function () { input.value = max; upd(); } },
-      { label: 'Cancel', fn: close(0) }] });
+      o.caps ? null : { label: 'Max', fn: function () { input.value = max; upd(); } },
+      { label: 'Cancel', fn: close(0) }].filter(Boolean) });
     upd();
   });
 }
@@ -346,98 +346,105 @@ function runFight(f) {
   });
 }
 
-/* ---------- finances ---------- */
+/* ---------- shared: compact list box (first column left, the rest right-aligned), n = rows that fit ---------- */
+function ltable(heads, rows, sel, onsel, n) {
+  var box = el('div', 'tbox'), t = el('table', 'lt'), h = el('thead'), hr = el('tr'), tb = el('tbody');
+  box.style.setProperty('--n', n);
+  heads.forEach(function (x, i) { hr.appendChild(el('th', i ? 'num' : null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
+  rows.forEach(function (cells, i) {
+    var tr = el('tr', i === sel ? 'sel' : ''); cells.forEach(function (c, j) { tr.appendChild(el('td', j ? 'num' : null, c)); });
+    tr.onclick = function () { onsel(i === sel ? -1 : i); }; tb.appendChild(tr);
+  });
+  box.appendChild(t); return box;
+}
+function sec(text) { return el('div', 'sec', text); }
+
+/* ---------- finances (2.x layout: bank, loans, offerings; sharks on the right) ---------- */
 function finances() {
   if (!guard()) return;
-  var g = game, pickO = -1, pickL = -1, status = el('div', 'log'), dl;
-  var body = el('div');
-  function say(r) { if (r.text) { status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; } if (r.ok) play(r.sfx); render(); draw(); }
-  function table(heads, rows, sel, onsel) {
-    var t = el('table', 'table'), h = el('thead'), hr = el('tr'), tb = el('tbody');
-    heads.forEach(function (x, i) { hr.appendChild(el('th', i ? 'num' : null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
-    rows.forEach(function (cells, i) {
-      var tr = el('tr', i === sel ? 'sel' : ''); cells.forEach(function (c, j) { tr.appendChild(el('td', j ? 'num' : null, c)); });
-      tr.onclick = function () { onsel(i); }; tb.appendChild(tr);
-    });
-    if (!rows.length) { var e = el('tr'); var td = el('td', null, 'none'); td.colSpan = heads.length; e.appendChild(td); tb.appendChild(e); }
-    return t;
+  var g = game, pickO = -1, pickL = -1, body = el('div', 'fin');
+  function say(r, show) { if (r.ok) play(r.sfx); render(); draw(); if (r.text && (show || !r.ok)) msgBox(r.text, 'Finances', r.ok ? '' : 'bad'); }
+  function field(label, val, b1, b2) {
+    var r = el('div', 'cbrow'), i = el('input'); i.type = 'text'; i.readOnly = true; i.value = fmt(val); i.setAttribute('aria-label', label);
+    r.appendChild(el('span', 'sec', label + ':')); r.appendChild(i); r.appendChild(b1); r.appendChild(b2); return r;
   }
+  function ask(title, prompt, max, fn) { numBox({ title: title, prompt: prompt, max: max }).then(function (q) { if (q) say(fn(q)); }); }
   function draw() {
     body.innerHTML = '';
-    var bank = el('div', 'grp'); bank.appendChild(el('div', 'gt', 'Savings & Loan (5% daily interest)'));
-    bank.appendChild(row('Cash', money(g.cash))); bank.appendChild(row('Bank', money(g.bank)));
-    var amt = el('input'); amt.type = 'number'; amt.min = 0; amt.placeholder = 'Amount'; amt.id = 'bankAmt';
-    var ar = el('div', 'askrow'); ar.appendChild(amt);
-    var val = function () { var n = Math.floor(Number(amt.value)); return isNaN(n) ? 0 : n; };
-    ar.appendChild(btn('Deposit', function () { say(g.deposit(val())); }));
-    ar.appendChild(btn('Withdraw', function () { say(g.withdraw(val())); }));
-    bank.appendChild(ar);
-    var ar2 = el('div', 'askrow');
-    ar2.appendChild(btn('Deposit all', function () { say(g.deposit(g.cash)); })); ar2.appendChild(btn('Withdraw all', function () { say(g.withdraw(g.bank)); }));
-    bank.appendChild(ar2); body.appendChild(bank);
-
-    var sh = el('div', 'grp'); sh.appendChild(el('div', 'gt', 'Loan sharks')); sh.appendChild(row('Total debt', money(g.debt()), 'bad'));
-    var open = g.openSharks();
-    sh.appendChild(el('div', 'info', 'Offerings:'));
-    var sc1 = el('div', 'scroll'); sc1.appendChild(table(['Shark', 'Rate', 'Term', 'Up to'], open.map(function (s) { var S = PP.SHARKS[s]; return [S.name, S.rate + '%', S.term + 'd', money(g.borrowLimit(s))]; }), pickO, function (i) { pickO = i; pickL = -1; draw(); }));
-    sh.appendChild(sc1);
-    var bamt = el('input'); bamt.type = 'number'; bamt.min = 0; bamt.placeholder = 'Amount';
-    var br = el('div', 'askrow'); br.appendChild(bamt);
-    br.appendChild(btn('Borrow', function () {
-      if (pickO < 0) return say({ ok: false, text: 'Select a loan shark first.' });
-      var s = open[pickO]; if (g.debt() >= PP.DEBT_CAP) return say({ ok: false, text: 'Note: your maximum TOTAL debt cannot exceed $1000000' });
-      var n = Math.floor(Number(bamt.value)); if (isNaN(n)) n = 0; pickO = -1; say(g.borrow(s, n));
-    }));
-    sh.appendChild(br);
-    sh.appendChild(el('div', 'info', 'Your loans:'));
-    var sc2 = el('div', 'scroll');
-    sc2.appendChild(table(['Shark', 'Owe', 'Due', 'Pay off'], g.loans.map(function (l, i) { return [PP.SHARKS[l.shark].name, fmt(l.bal), l.left > 0 ? l.left + 'd' : l.left === 0 ? 'today' : (-l.left) + 'd late', fmt(g.payoff(i))]; }), pickL, function (i) { pickL = i; pickO = -1; draw(); }));
-    sh.appendChild(sc2);
-    var rr = el('div', 'askrow'); rr.appendChild(btn('Repay selected', function () {
-      if (pickL < 0) return say({ ok: false, text: 'Select a loan first.' });
-      var s = g.loans[pickL].shark; pickL = -1; say(g.repay(s));
-    })); sh.appendChild(rr);
-    body.appendChild(sh); body.appendChild(status);
+    var L = el('div', 'fin-l'), open = g.openSharks(), shark = pickL >= 0 && g.loans[pickL] ? g.loans[pickL].shark : pickO >= 0 && open[pickO] != null ? open[pickO] : -1;
+    var dis = btn('Deposit All But…', function () { }); dis.disabled = true;
+    var dep = btn('Deposit', function () { ask('Deposit', 'How much to deposit?', g.cash, function (q) { return g.deposit(q); }); }); dep.disabled = !g.cash;
+    var wd = btn('Withdraw', function () { ask('Withdraw', 'How much to withdraw?', g.bank, function (q) { return g.withdraw(q); }); }); wd.disabled = !g.bank;
+    var wa = btn('Withdraw All', function () { say(g.withdraw(g.bank)); }); wa.disabled = !g.bank;
+    L.appendChild(field('Cash', g.cash, dep, dis)); L.appendChild(field('Bank', g.bank, wd, wa));
+    L.appendChild(sec('Outstanding loans: $' + fmt(g.debt())));
+    L.appendChild(ltable(['Shark Name', 'Amount', '% Rate', 'Days Left'], g.loans.map(function (l) { return [PP.SHARKS[l.shark].name, fmt(l.bal), String(PP.SHARKS[l.shark].rate), String(l.left)]; }), pickL,
+      function (i) { pickL = i; pickO = -1; draw(); }, 3));
+    var rep = btn('Repay Loan', function () { var s = g.loans[pickL].shark; pickL = -1; say(g.repay(s), true); }); rep.disabled = pickL < 0;
+    var rr = el('div', 'rrow'); rr.appendChild(rep); L.appendChild(rr);
+    L.appendChild(sec('Loan shark offerings:'));
+    L.appendChild(ltable(['Name', '% Rate', 'Duration', 'Amount'], open.map(function (s) { var S = PP.SHARKS[s]; return [S.name, String(S.rate), String(S.term), S.mult + 'x']; }), pickO,
+      function (i) { pickO = i; pickL = -1; draw(); }, 4));
+    L.appendChild(el('div', 'note', 'Note: Your maximum TOTAL debt cannot exceed ' + fmt(PP.DEBT_CAP)));
+    var lim = pickO >= 0 && open[pickO] != null ? g.borrowLimit(open[pickO]) : 0;
+    var bi = el('input'); bi.type = 'number'; bi.min = 0; bi.max = lim; bi.step = 1; bi.inputMode = 'numeric'; bi.value = lim; bi.setAttribute('aria-label', 'How much to borrow?');
+    var bb = btn('Borrow', function () { var n = Math.floor(Number(bi.value)); if (isNaN(n)) n = 0; var s = open[pickO]; pickO = -1; say(g.borrow(s, n)); }); bb.disabled = pickO < 0;
+    var br = el('div', 'askrow'); br.appendChild(el('span', 'cap', 'How much to borrow?')); br.appendChild(bi); br.appendChild(bb); L.appendChild(br);
+    var R = el('div', 'fin-r');
+    if (shark < 0) {
+      R.appendChild(el('h3', null, 'Loan sharks'));
+      var gv = el('div', 'gv'); PP.SHARKS.forEach(function (S, i) { gv.appendChild(portrait('shark' + i)); }); R.appendChild(gv);
+    } else { R.appendChild(el('h3', null, PP.SHARKS[shark].name)); var c = portrait('shark' + shark); c.className = 'big1'; R.appendChild(c); }
+    body.appendChild(L); body.appendChild(R);
   }
-  dl = dialog({ title: 'Finances', body: body, big: true, buttons: [{ label: 'Close', primary: true, fn: function (d) { d.close(); render(); } }] });
+  dialog({ title: 'Finances', body: body, cls: 'wide', buttons: [{ label: 'OK', primary: true, fn: function (d) { d.close(); render(); } }] });
   draw();
 }
 
-/* ---------- store ---------- */
+/* ---------- super store (2.x layout: weapons, ammo, basket) ---------- */
 function store() {
-  play('store');
   if (!guard()) return;
-  var g = game, pick = 0, dl, body = el('div'), status = el('div', 'log');
-  function say(r) { if (r.text) status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; if (r.ok) play(r.sfx); render(); draw(); }
+  play('store');
+  var g = game, body = el('div', 'store'), basket = [], sw = -1, sa = -1, sb = -1, dl;
+  var NOMONEY = 'You cannot afford that item.';
+  function price(b) { return b.ammo ? g.ammoPrice(b.w) * 10 : g.storePrice(b.w); }
+  function total() { return basket.reduce(function (s, b) { return s + price(b) * b.qty; }, 0); }
+  function find(w, ammo) { for (var i = 0; i < basket.length; i++) if (basket[i].w === w && basket[i].ammo === ammo) return basket[i]; }
+  function add(w, ammo) {
+    var b = find(w, ammo) || { w: w, ammo: ammo, qty: 0 };
+    if (!ammo) {
+      if (g.own[w]) return msgBox(g.buyWeapon(w).text, 'Super Store', 'bad');   /* rules.js refuses an owned weapon; show its message */
+      if (b.qty) return msgBox('You already own one.', 'Super Store', 'bad');
+    } else if (g.ammo[w] + (b.qty + 1) * 10 > 65000) return msgBox(NOMONEY, 'Super Store', 'bad');
+    if (total() + price(b) > g.cash) return msgBox(NOMONEY, 'Super Store', 'bad');
+    if (!b.qty) basket.push(b); b.qty++; draw();
+  }
+  function section(title, heads, rows, sel, n, onsel, label, onadd) {
+    var w = el('div'), p = el('div', 'pane'), ad = btn('Add', onadd); ad.disabled = sel < 0;
+    w.appendChild(sec(title)); p.appendChild(ltable(heads, rows, sel, onsel, n)); p.appendChild(ad); w.appendChild(p); return w;
+  }
   function draw() {
     body.innerHTML = '';
-    body.appendChild(row('Cash', money(g.cash)));
-    body.appendChild(el('div', 'info', 'Weapons and ammo (packs of 10):'));
-    var t = el('table', 'table'), h = el('thead'), hr = el('tr'), tb = el('tbody');
-    ['Item', 'Price', 'Power', 'Have'].forEach(function (x, i) { hr.appendChild(el('th', i ? 'num' : null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
-    var items = [];
-    PP.WEAPONS.forEach(function (W, w) { items.push({ w: w, ammo: false, c: [W.name, fmt(g.storePrice(w)), String(W.power), g.own[w] ? 'owned' : ''] }); });
-    PP.WEAPONS.forEach(function (W, w) { if (W.use) items.push({ w: w, ammo: true, c: [W.ammoName, fmt(g.ammoPrice(w)) + ' ea', '', fmt(g.ammo[w])] }); });
-    items.forEach(function (it, i) {
-      var tr = el('tr', i === pick ? 'sel' : ''); it.c.forEach(function (x, j) { tr.appendChild(el('td', j ? 'num' : null, x)); });
-      tr.onclick = function () { pick = i; draw(); }; tr.ondblclick = buy; tb.appendChild(tr);
+    var ammos = []; PP.WEAPONS.forEach(function (W, w) { if (W.use) ammos.push(w); });
+    body.appendChild(section('Weapons:', ['Weapon', 'Price'], PP.WEAPONS.map(function (W, w) { return [W.name, fmt(g.storePrice(w))]; }), sw, 6, function (i) { sw = i; draw(); }, 'Add', function () { add(sw, false); }));
+    body.appendChild(section('Ammo:', ['Ammo', 'Price'], ammos.map(function (w) { return ['10 ' + PP.WEAPONS[w].ammoName.toLowerCase() + ' for ' + PP.WEAPONS[w].name, fmt(g.ammoPrice(w) * 10)]; }), sa, 5, function (i) { sa = i; draw(); }, 'Add', function () { add(ammos[sa], true); }));
+    var bw = el('div'), bp = el('div', 'pane'), rm = btn('Remove', function () { basket.splice(sb, 1); sb = -1; draw(); }); rm.disabled = sb < 0;
+    bw.appendChild(sec('Shopping basket:'));
+    bp.appendChild(ltable(['Item', 'Qty', 'Total'], basket.map(function (b) { return [b.ammo ? '10 ' + PP.WEAPONS[b.w].ammoName.toLowerCase() + ' for ' + PP.WEAPONS[b.w].name : PP.WEAPONS[b.w].name, String(b.qty), fmt(price(b) * b.qty)]; }), sb, 4, function (i) { sb = i; draw(); }));
+    bp.appendChild(rm); bw.appendChild(bp); body.appendChild(bw);
+    body.appendChild(sec('Cash remaining: $' + fmt(g.cash - total())));
+    if (dl) dl.primary.disabled = !basket.length || total() > g.cash;
+  }
+  function checkout(d) {
+    var fails = [], last;
+    basket.slice().sort(function (a, b) { return a.ammo - b.ammo; }).forEach(function (b) {
+      var r = b.ammo ? g.buyAmmo(b.w, b.qty * 10) : g.buyWeapon(b.w);
+      if (r.ok) last = r; else fails.push(r.text);
     });
-    var sc = el('div', 'scroll'); sc.style.maxHeight = '260px'; sc.appendChild(t); body.appendChild(sc); body.appendChild(status);
-    return items;
+    d.close(); if (last) play(last.sfx); render();
+    if (fails.length) msgBox(fails.join(' '), 'Super Store', 'bad');
   }
-  function buy() {
-    var it = draw && itemsNow()[pick]; if (!it) return;
-    if (!it.ammo) { var r = g.buyWeapon(it.w); say(r); if (r.ok && PP.WEAPONS[it.w].use) ammo(it.w); return; }
-    ammo(it.w);
-  }
-  function itemsNow() { var a = []; PP.WEAPONS.forEach(function (W, w) { a.push({ w: w, ammo: false }); }); PP.WEAPONS.forEach(function (W, w) { if (W.use) a.push({ w: w, ammo: true }); }); return a; }
-  function ammo(w) {
-    var W = PP.WEAPONS[w], max = Math.floor(g.maxAmmo(w) / 10);
-    if (!max) return say({ ok: false, text: 'You cannot afford that item.' });
-    numBox({ title: W.ammoName, prompt: 'How many packs of 10 do you wish to buy?', max: max, mult: 10, price: g.ammoPrice(w), lines: [['Price per pack', money(g.ammoPrice(w) * 10)], ['Power', String(W.power)]] })
-      .then(function (q) { if (q) say(g.buyAmmo(w, q * 10)); });
-  }
-  dl = dialog({ title: 'Store', body: body, big: true, buttons: [{ label: 'Buy', primary: true, fn: buy }, { label: 'Close', fn: function (d) { d.close(); render(); } }] });
+  dl = dialog({ title: 'Super Store', body: body, cls: 'wide', buttons: [{ label: 'Checkout', primary: true, fn: checkout }, { label: 'Cancel', fn: function (d) { d.close(); } }] });
   draw();
 }
 
@@ -448,8 +455,8 @@ function hospital() {
   if (!info.ok) { return msgBox(info.text, 'Visit Hospital', 'bad'); }
   play('hospital');
   numBox({ title: 'Visit Hospital', prompt: 'How many do you wish to buy?', max: info.max, art: 'doctor',
-    bubble: 'Welcome to my surgery! Not feeling well, huh? I can fix you up for a mere $' + fmt(info.price) + ' per health point. You can afford ' + fmt(info.max) + ' health points.',
-    price: info.price, lines: [['Health now', g.hp + '%']] }).then(async function (q) {
+    caps: true,
+    bubble: 'Welcome to my surgery! Not feeling well, huh? I can fix you up for a mere $' + fmt(info.price) + ' per health point. You can afford ' + fmt(info.max) + ' health points.' }).then(async function (q) {
     if (!q) return;
     var r = g.heal(q); busy = true; render();
     try {
