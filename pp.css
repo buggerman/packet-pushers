@@ -297,3 +297,8 @@ input[type=number] { width: 110px; }
   .pane > .btn { width: 64px; }
 }
 @media (max-width: 599px) and (pointer: coarse) { .tbox { --rh: 36px; } }
+
+/* 2.x loan shark visit window */
+.vhead { font-family: "Press Start 2P", monospace; font-size: 11px; margin-bottom: 8px; }
+.vmsg { font-weight: 600; margin: 8px 0; }
+.vcount { text-align: right; font-size: 13px; color: var(--lin); }

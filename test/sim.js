@@ -40,7 +40,7 @@ function trip(g, dest) {
   while (!r.done) {
     var s = r.value, ans;
     assert(steps++ < 500, 'trip too long');
-    if (s.kind === 'ask') ans = rng() < 0.5;
+    if (s.kind === 'ask' || s.kind === 'visit') ans = rng() < 0.5;
     else if (s.kind === 'fight') fightRandom(s.fight, g);
     else assert(s.kind === 'card' && s.text);
     check(g, 'trip');

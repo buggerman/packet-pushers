@@ -85,7 +85,7 @@ function dialog(o) {
   var body = el('div', 'dlg-body'); body.appendChild(typeof o.body === 'string' ? el('div', null, o.body) : o.body); d.appendChild(body);
   var bs = el('div', 'dlg-btns'), first = null;
   (o.buttons || []).forEach(function (b) {
-    var e = btn(b.label, function () { b.fn(api); }, b.primary ? 'primary' : '');
+    var e = btn(b.label, function () { b.fn(api); }, b.primary ? 'primary' : ''); if (b.disabled) e.disabled = true;
     if (b.primary && !first) first = e; bs.appendChild(e);
   });
   d.appendChild(bs); back.appendChild(d); $('dialogs').appendChild(back);
@@ -120,6 +120,21 @@ function artBody(por, text, extra) {
 }
 // A message from the rules: with a character it is a speech bubble, else a message box.
 /* 2.x: plain news and events go to the headlines box only; characters (cops, old lady, sharks, doctor) get their own dialog. */
+/* 2.x loan shark visit: "<SHARK> AND HER BOYS ARE HERE.", due date, loan, owed, cash, health, the message, Pay Now / Pay Later. */
+function sharkVisit(v) {
+  play(v.sfx);
+  return new Promise(function (res) {
+    var body = el('div', 'art'), col = el('div', 'bubble'), info = el('div', 'info');
+    col.appendChild(el('div', 'vhead', (v.name + ' and ' + v.pron + ' boys are here.').toUpperCase()));
+    [['Due date:', v.due], ['Loan:', money(v.loan)], ['You owe:', money(v.owe)], ['Cash:', money(v.cash)]].forEach(function (r) { info.appendChild(row(r[0], r[1])); });
+    var hb = el('div', 'hbar'), hf = el('div', 'hfill'), hr = row('Health:', ''); hf.style.width = v.hp + '%'; hb.appendChild(hf); hb.appendChild(el('span', null, v.hp + '%')); hr.lastChild.appendChild(hb); info.appendChild(hr);
+    col.appendChild(info); col.appendChild(el('div', 'vmsg', v.text.toUpperCase())); col.appendChild(el('div', 'vcount', 'Shark ' + v.n + ' of ' + v.of));
+    body.appendChild(col); body.appendChild(portrait('shark' + v.shark));
+    dialog({ title: 'Loan Shark', body: body, closable: false, shake: !!v.shake, big: true, buttons: [
+      { label: 'Pay Now', primary: true, disabled: !v.canPay, fn: function (d) { d.close(); res(true); } },
+      { label: 'Pay Later', fn: function (d) { d.close(); res(false); } }] });
+  });
+}
 function showCard(c) {
   play(c.sfx);
   if (c.title === 'Cops!') return Promise.resolve();   // the chase dialog says it
@@ -282,6 +297,7 @@ async function runTrip(dest) {
     while (!r.done) {
       var s = r.value; ans = undefined;
       if (s.kind === 'card') await showCard(s);
+      else if (s.kind === 'visit') ans = await sharkVisit(s);
       else if (s.kind === 'ask') { ans = await yesNo(s.title, s.text, null, s.sfx); }
       else if (s.kind === 'fight') await runFight(s.fight, 'cop');
       render();
