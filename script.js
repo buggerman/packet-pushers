@@ -284,7 +284,7 @@ function airportDialog() {
     tr.ondblclick = function () { tr.onclick(); go.click(); };
     tb.appendChild(tr);
   });
-  var sc = el('div', 'sunken'); sc.appendChild(t);
+  var sc = el('div', 'sunken dest'); sc.appendChild(t);
   var body = el('div'); body.appendChild(el('div', 'lh', 'Choose your destination:')); body.appendChild(sc);
   var dl = dialog({ title: g.city_().airport + ' Airport', body: body, big: true, buttons: [
     { label: 'Fly', primary: true, fn: function (d) { if (pick < 0) return; d.close(); play('airport'); goTo({ city: pick }); } },
