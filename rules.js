@@ -352,17 +352,17 @@ P.sharkVisits = function* () {
     else if (s >= 2) { txt = k.name + ' says that you had better pay your loan, like you agreed, or it could spell trouble for you.'; snd = s === 3 ? 'secwarn' : 'firstwarn'; }   // 2.x: one warning text, two sounds
     else { txt = 'You owe $' + fmt(l.bal) + ' to ' + k.name + '. Pay now, or suffer the consequences.'; snd = 'money'; }
     n++;
-    pay = yield { kind: 'visit', shark: l.shark, name: k.name, pron: pron, text: txt, sfx: snd, shake: s > 3, n: n, of: of,
-      due: od === 0 ? 'Your loan is due today.' : od === 1 ? 'Your loan was due yesterday.' : 'Your loan is ' + od + ' days past due.',
-      loan: l.bal, owe: l.bal, cash: this.cash, hp: this.hp, canPay: l.bal <= this.cash };
-    if (pay && l.bal <= this.cash) {
-      this.cash -= l.bal; this.repaid += l.bal; this.loans.splice(i, 1);
-      continue;
-    }
-    if (s > 3) {
+    if (s > 3) {   // 2.x: the beating lands before the visit window (its Health bar already shows it)
       h = od >= 10 ? this.hp : 15 + this.rn(16);
       if (h >= this.hp) { this.hp = 0; this.over = 3; this.killer = l.shark; }
       else { this.hp -= h; this.beaten++; }
+    }
+    pay = yield { kind: 'visit', shark: l.shark, name: k.name, pron: pron, text: txt, sfx: snd, shake: s > 3, n: n, of: of,
+      due: od === 0 ? 'Your loan is due today.' : od === 1 ? 'Your loan was due yesterday.' : 'Your loan is ' + od + ' days past due.',
+      loan: l.bal, owe: l.bal, cash: this.cash, hp: this.hp, canPay: !this.over && l.bal <= this.cash };
+    if (pay && l.bal <= this.cash) {
+      this.cash -= l.bal; this.repaid += l.bal; this.loans.splice(i, 1);
+      continue;
     }
     i++;
   }
