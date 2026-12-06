@@ -274,7 +274,7 @@ function dumpDrug() {
 /* ---------- travel ---------- */
 function airportDialog() {
   if (!guard()) return;
-  var g = game, pick = -1, tb = el('tbody'), t = el('table', 'table');
+  var g = game, pick = -1, tb = el('tbody'), t = el('table', 'lt');   /* compact list like 2.x: all ten destinations, no scrollbar */
   var h = el('thead'), hr = el('tr'); ['Airport', 'City'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
   var go;
   PP.CITIES.forEach(function (c, i) {
@@ -284,7 +284,7 @@ function airportDialog() {
     tr.ondblclick = function () { tr.onclick(); go.click(); };
     tb.appendChild(tr);
   });
-  var sc = el('div', 'scroll'); sc.appendChild(t);
+  var sc = el('div', 'sunken'); sc.appendChild(t);
   var body = el('div'); body.appendChild(el('div', 'lh', 'Choose your destination:')); body.appendChild(sc);
   var dl = dialog({ title: g.city_().airport + ' Airport', body: body, big: true, buttons: [
     { label: 'Fly', primary: true, fn: function (d) { if (pick < 0) return; d.close(); play('airport'); goTo({ city: pick }); } },
