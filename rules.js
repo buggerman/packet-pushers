@@ -471,7 +471,7 @@ P.heal = function (q) {
   if (r === 2 && !this.kidneys) r = 3;
   if (!r) {
     this.hp += q; if (this.hp > 80) { this.infect = 0; this.warned = false; }
-    return { ok: true, text: 'You are healed ' + q + ' health points for $' + fmt(q * info.price) + '.', sfx: 'thankyou', cards: [] };
+    return { ok: true, text: 'You are healed ' + q + ' health points for $' + fmt(q * info.price) + '.', sfx: null, cards: [] };
   }
   if (r === 1) for (var i = 0; i < NDRUG; i++) { this.held[i] = 0; this.cost[i] = 0; }
   if (r === 2) { this.kidneys--; if (this.hp > 80) this.hp = 80; this.infect = 5; this.warned = true; }
