@@ -7,17 +7,17 @@
 /* GBC (default): the Game Boy build's colour palette */
 :root, html[data-theme="gbc"] {
   --pap: #bedead; --sur: #9cbd94; --lin: #4a637b; --ink: #101942; --rtn: #d69d94;
-  --logo: #bedead; --logo-sh: #101942; --up: #198c31; --dn: #b52121; --debt: #b52121; --good: #08521a; --bad: #6b0810;
+  --ev: #c8960c; --logo: #bedead; --logo-sh: #101942; --up: #198c31; --dn: #b52121; --debt: #b52121; --good: #08521a; --bad: #6b0810;
 }
 /* DMG: four shades of pea green, nothing else */
 html[data-theme="dmg"] {
   --pap: #9bbc0f; --sur: #8bac0f; --lin: #306230; --ink: #0f380f; --rtn: #8bac0f;
-  --logo: #9bbc0f; --logo-sh: #0f380f; --up: #0f380f; --dn: #0f380f; --debt: #0f380f; --good: #0f380f; --bad: #0f380f;
+  --ev: #0f380f; --logo: #9bbc0f; --logo-sh: #0f380f; --up: #0f380f; --dn: #0f380f; --debt: #0f380f; --good: #0f380f; --bad: #0f380f;
 }
 /* APPLE II: green phosphor monitor on black; hi-res orange for warnings; selection is inverse video */
 html[data-theme="apple2"] {
   --pap: #000000; --sur: #0b2410; --lin: #1f7a32; --ink: #33ff66; --rtn: #0b2410;
-  --logo: #33ff66; --logo-sh: #1f7a32; --up: #33ff66; --dn: #ff6a3c; --debt: #ff6a3c; --good: #33ff66; --bad: #ff6a3c;
+  --ev: #e8e05a; --logo: #33ff66; --logo-sh: #1f7a32; --up: #33ff66; --dn: #ff6a3c; --debt: #ff6a3c; --good: #33ff66; --bad: #ff6a3c;
 }
 
 * { box-sizing: border-box; }
@@ -97,8 +97,8 @@ img, canvas { image-rendering: pixelated; }
 .lt tbody tr:nth-child(odd) td { background: var(--sur); }
 .lt td.ar { width: 18px; padding: 0 2px 0 5px; } .lt th.ar { width: 18px; }
 .lt tr.sel td { background: var(--ink) !important; color: var(--pap); }
-.up { color: var(--up); } .dn { color: var(--dn); } .eq { color: var(--lin); }
-.lt tr.sel .up, .lt tr.sel .dn, .lt tr.sel .eq { color: var(--pap); }
+.up { color: var(--up); } .dn { color: var(--dn); } .eq { color: var(--lin); } .ev { color: var(--ev); font-weight: 600; }
+.lt tr.sel .up, .lt tr.sel .dn, .lt tr.sel .eq, .lt tr.sel .ev { color: var(--pap); }
 .mk { margin-left: 3px; }
 .btncol .btn { white-space: normal; line-height: 1.3; padding: 5px 2px; }
 .btncol { display: flex; flex-direction: column; gap: 6px; padding-top: 24px; }
@@ -251,7 +251,7 @@ input[type=number] { width: 110px; }
   .lt tbody tr, .table tbody tr { cursor: pointer; }
   .lt td, .table td { cursor: pointer; }
   .lt tbody tr:not(.sel):hover td, .table tbody tr:not(.sel):hover td { background: var(--lin); color: var(--pap); }
-  .lt tbody tr:not(.sel):hover .up, .lt tbody tr:not(.sel):hover .dn, .lt tbody tr:not(.sel):hover .eq { color: var(--pap); }
+  .lt tbody tr:not(.sel):hover .up, .lt tbody tr:not(.sel):hover .dn, .lt tbody tr:not(.sel):hover .eq, .lt tbody tr:not(.sel):hover .ev { color: var(--pap); }
   .dlg .x:hover { background: var(--pap); color: var(--ink); }
 }
 
