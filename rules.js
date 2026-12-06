@@ -213,7 +213,7 @@ P.raid = function () {
 /* Headlines for today's spikes and crashes, then shark visits due tomorrow. Also shown on day 1. */
 P.arriveEnd = function () {
   var out = [], i, d, l;
-  for (d = 0; d < NDRUG; d++) if (this.mk[d]) out.push(this.mkUp[d] ? card('Headlines', this.mk[d], 'bad', 'siren') : card('Headlines', this.mk[d], 'neutral', 'headlines'));
+  for (d = 0; d < NDRUG; d++) if (this.mk[d]) out.push(this.mkUp[d] ? card('Headlines', this.mk[d], 'bad', 'headlines') : card('Headlines', this.mk[d], 'neutral', 'headlines'));
   for (i = 0; i < this.loans.length; i++) {
     l = this.loans[i];
     if (l.left === 1) out.push(card('Loan Shark', SHARKS[l.shark].name + ' will visit you tomorrow. Get some cash from the bank!', 'bad', 'firstwarn', 'shark' + l.shark));
@@ -247,7 +247,7 @@ P.arrive = function* () {
   if (this.day === this.maxDays) yield card('Last Day', "This is your last day, man. Maybe you should offload your stash.", 'neutral', 'lastday');
   if (this.day <= this.maxDays - 2 && this.rn(8) === 0) {
     var deps = 2 + this.rn(7);
-    yield card('Cops!', 'Officer Hardass and ' + deps + ' of his deputies are chasing you!', 'bad', 'siren', 'cop', { shake: true });
+    yield card('Cops!', 'Officer Hardass and ' + deps + ' of his deputies are chasing you!', 'bad', 'copchase', 'cop', { shake: true });
     var f = new Fight(this, deps);
     yield { kind: 'fight', fight: f };
     if (this.over) return;
@@ -270,16 +270,16 @@ P.events = function* () {
     k = this.rn(NSHARK - n);
     for (s = 0; ; s++) if (!(this.sharks >> s & 1) && !k--) break;
     this.sharks |= 1 << s;
-    yield card('Loan Shark', SHARKS[s].name + ' was released from jail today!', 'neutral', 'gamenotification', 'shark' + s);
+    yield card('Loan Shark', SHARKS[s].name + ' was released from jail today!', 'neutral', null, 'shark' + s);
   }
   if (this.rn(15) === 0 && this.space < 150 + this.day && (p = 201 + this.rn(150), p < this.cash)) {
-    if (yield ask('Coat Sale', 'Would you like to buy a trenchcoat with more pockets for $' + fmt(p) + '?', 'gamenotification')) {
+    if (yield ask('Coat Sale', 'Would you like to buy a trenchcoat with more pockets for $' + fmt(p) + '?', null)) {
       this.cash -= p;
       this.space = Math.min(255, this.space + 11 + this.rn(10));
     }
   }
   if (this.rn(3) === 0 && this.kidneys < 2 && !this.dialysis && this.cash > 100000) {
-    if (yield ask('Dialysis', 'Would you like to buy a portable dialysis machine for $100,000?', 'gamenotification')) {
+    if (yield ask('Dialysis', 'Would you like to buy a portable dialysis machine for $100,000?', null)) {
       this.cash -= 100000; this.dialysis = true;
     }
   }
@@ -300,8 +300,8 @@ P.street = function () {
     do d = this.rn(NDRUG); while (!this.price[d] && ++tries < 1000);
     this.held[d] += n;
     pl = this.atPlace('in the ');
-    return k ? card('A Friend', 'You meet a friend! He gives you some ' + n + ' ' + DRUGS[d] + '.', 'good', 'gamenotification')
-             : card('Lucky Day', 'You find ' + n + ' units of ' + DRUGS[d] + ' on a dead dude ' + pl + '!', 'good', 'gamenotification');
+    return k ? card('A Friend', 'You meet a friend! He gives you some ' + n + ' ' + DRUGS[d] + '.', 'good', null)
+             : card('Lucky Day', 'You find ' + n + ' units of ' + DRUGS[d] + ' on a dead dude ' + pl + '!', 'good', null);
   }
   if (k === 2) {
     if (this.cash <= 0) return null;
@@ -322,7 +322,7 @@ P.street = function () {
     return card('Police Dogs', txt, 'bad', 'policedog');
   }
   this.held[d] = 0; this.cost[d] = 0;
-  return card('Brownies', 'Your mother made some brownies, and used your ' + DRUGS[d] + '. They were great!', 'good', 'gamenotification');
+  return card('Brownies', 'Your mother made some brownies, and used your ' + DRUGS[d] + '. They were great!', 'good', null);
 };
 
 // Old lady, 1 in 5 unless a raid tip is pending: 1 in 3 a tip for tomorrow, else one of her 36 quotes.
@@ -331,7 +331,7 @@ P.lady = function () {
   if (this.spike || this.rn(5)) return null;
   q = this.rn(3) ? this.rn(LADY.length) : 255;
   tr = this.vis === 1 ? 'aeroplane' : CITIES[this.city].transit;
-  var intro = card('Old Lady', 'An old lady on the ' + tr + ' says:', 'neutral', 'gamenotification', 'lady');
+  var intro = card('Old Lady', 'An old lady on the ' + tr + ' says:', 'neutral', null, 'lady');
   if (q === 255) {
     d = this.raid();
     return [intro, card('Old Lady', 'I hear there is going to be ' + an(d) + ' ' + DRUGS[d] + ' raid tomorrow.', 'neutral', null, 'lady')];
@@ -426,10 +426,10 @@ P.repay = function (s) {
   var i = this.loanIndex(s), q, early;
   if (i < 0) return { ok: false, text: 'You owe nothing to that shark.' };
   q = this.payoff(i);
-  if (this.cash < q) return { ok: false, text: 'You need $' + fmt(q) + ' to clear this loan.', sfx: 'actionfail' };
+  if (this.cash < q) return { ok: false, text: 'You need $' + fmt(q) + ' to clear this loan.', sfx: null };
   early = this.loans[i].left > 0;
   this.cash -= q; this.repaid += q; this.loans.splice(i, 1);
-  return { ok: true, text: (early ? 'Paying early? ' + SHARKS[s].name + ' adds 30 percent of the interest left. ' : '') + 'You paid $' + fmt(q) + '.', sfx: 'cashreg' };
+  return { ok: true, text: (early ? 'Paying early? ' + SHARKS[s].name + ' adds 30 percent of the interest left. ' : '') + 'You paid $' + fmt(q) + '.', sfx: 'money' };
 };
 
 /* ---- store ---- */
@@ -445,13 +445,13 @@ P.buyWeapon = function (w) {
   if (this.own[w]) return { ok: false, text: 'You already own one.' };
   if (this.cash < this.storePrice(w)) return { ok: false, text: 'You cannot afford that item.' };
   this.cash -= this.storePrice(w); this.own[w] = true;
-  return { ok: true, text: 'You bought a ' + WEAPONS[w].name + '.', sfx: 'cashreg' };
+  return { ok: true, text: 'You bought a ' + WEAPONS[w].name + '.', sfx: 'thankyou' };
 };
 P.buyAmmo = function (w, units) {
   if (!WEAPONS[w].use) return { ok: false, text: 'The ' + WEAPONS[w].name + ' takes no ammo.' };
   if (units < 10 || units % 10 || units > this.maxAmmo(w)) return { ok: false, text: 'You cannot afford that item.' };
   this.cash -= units * this.ammoPrice(w); this.ammo[w] += units;
-  return { ok: true, text: 'You bought ' + units + ' ' + WEAPONS[w].ammoName + '.', sfx: 'cashreg' };
+  return { ok: true, text: 'You bought ' + units + ' ' + WEAPONS[w].ammoName + '.', sfx: 'thankyou' };
 };
 
 /* ---- hospital: $50 x today's multiplier per HP; 1 in 5 the quack robs you instead ---- */
@@ -471,11 +471,11 @@ P.heal = function (q) {
   if (r === 2 && !this.kidneys) r = 3;
   if (!r) {
     this.hp += q; if (this.hp > 80) { this.infect = 0; this.warned = false; }
-    return { ok: true, text: 'You are healed ' + q + ' health points for $' + fmt(q * info.price) + '.', sfx: 'doctor', cards: [] };
+    return { ok: true, text: 'You are healed ' + q + ' health points for $' + fmt(q * info.price) + '.', sfx: 'thankyou', cards: [] };
   }
   if (r === 1) for (var i = 0; i < NDRUG; i++) { this.held[i] = 0; this.cost[i] = 0; }
   if (r === 2) { this.kidneys--; if (this.hp > 80) this.hp = 80; this.infect = 5; this.warned = true; }
-  out.push(card('Doctor', 'You wake up groggily on a bench outside the hospital.', 'bad', 'actionfail', 'doctor'));
+  out.push(card('Doctor', 'You wake up groggily on a bench outside the hospital.', 'bad', null, 'doctor'));
   out.push(card('Doctor', r === 1 ? "You don't feel better, and your pockets are empty! The quack ripped you off!"
     : r === 2 ? "There's a fresh scar where your kidney used to be, and you have an infection!"
     : "You don't feel better. The quack ripped you off!", 'bad', null, r === 2 ? 'kidney' : 'doctor'));
@@ -506,7 +506,7 @@ Fight.prototype.run = function () {
 Fight.prototype.weapons = function () { var o = []; for (var i = 0; i < 6; i++) if (this.g.own[i]) o.push(i); return o; };
 Fight.prototype.fight = function (w) {
   var g = this.g, W = WEAPONS[w], out = [], k, x;
-  if (!g.own[w]) { out.push({ text: 'You have nothing to fight with!', sfx: 'actionfail', tone: 'bad' }); return { msgs: out, done: false }; }
+  if (!g.own[w]) { out.push({ text: 'You have nothing to fight with!', sfx: null, tone: 'bad' }); return { msgs: out, done: false }; }
   g.fought = this.fired = true;
   if (g.ammo[w] < W.use) { g.ammo[w] = 0; out.push({ text: "You're firing blanks!", sfx: 'blank', tone: 'bad' }); }
   else {
@@ -543,13 +543,13 @@ Fight.prototype.face = function () {
   if (g.over) return { msgs: out, done: true };
   if (g.rn(2)) {
     c = g.raid(); g.heard++;
-    out.push({ title: 'Jail', text: 'As you leave the jail, you overhear cops talking about making ' + an(c) + ' ' + DRUGS[c] + ' raid tomorrow.', sfx: 'gamenotification', tone: 'neutral' });
+    out.push({ title: 'Jail', text: 'As you leave the jail, you overhear cops talking about making ' + an(c) + ' ' + DRUGS[c] + ' raid tomorrow.', sfx: null, tone: 'neutral' });
   }
   return { msgs: out, done: true };
 };
 Fight.prototype.dump = function () {
   var g = this.g, i;
-  if (!g.used()) return { msgs: [{ text: 'You do not have anything to dump!', sfx: 'actionfail', tone: 'bad' }], done: false };
+  if (!g.used()) return { msgs: [{ text: 'You do not have anything to dump!', sfx: null, tone: 'bad' }], done: false };
   for (i = 0; i < NDRUG; i++) { g.held[i] = 0; g.cost[i] = 0; }
   return { msgs: [{ text: 'You dumped all your drugs.', sfx: 'dump', tone: 'neutral' }], done: false };
 };

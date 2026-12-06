@@ -10,14 +10,9 @@ var money = function (n) { return (n < 0 ? '-$' : '$') + fmt(Math.abs(n)); };
 var tryLS = function (f) { try { return f(); } catch (e) { return null; } };
 
 /* ---------- sound ---------- */
-var SND = {
-  cashreg: 'cashreg', actionfail: 'actionfail', siren: 'Siren', gamenotification: 'gamenotification', headlines: 'headlines',
-  firstwarn: 'sharks/firstwarn', secwarn: 'sharks/secwarn', lastday: 'lastday', mugged: 'mugged', policedog: 'policedog',
-  doctor: 'doctor', window: 'sharks/window', stairs: 'sharks/stairs', chainsaw: 'sharks/chainsaw', borrow: 'sharks/borrow',
-  whew: 'copchase/whew', jaildoor: 'copchase/jaildoor', copmiss: 'copchase/copmiss', youhit: 'copchase/youhit', blank: 'copchase/blank',
-  dump: 'copchase/dump', dead: 'dead', wasted: 'wasted', airport: 'airport', touchsound: 'touchsound'
-};
-['handbag', 'peashoot', 'pistol', 'monkey', 'catapult', 'chicken'].forEach(function (w) { SND[w] = 'copchase/' + w; SND[w + 'hit'] = 'copchase/' + w + 'hit'; });
+/* The 38 original Beermat Dope Wars 2.x sounds, by file name (sound/<name>.wav). */
+var SND = {};
+["airport", "blank", "borrow", "cashreg", "catapult", "catapulthit", "chainsaw", "charge", "cheer", "chicken", "chickenhit", "copchase", "copmiss", "dead", "dump", "firstwarn", "handbag", "handbaghit", "headlines", "hospital", "jaildoor", "lastday", "money", "monkey", "monkeyhit", "mugged", "peashoot", "peashoothit", "pistol", "pistolhit", "policedog", "secwarn", "stairs", "store", "thankyou", "whew", "window", "youhit"].forEach(function (n) { SND[n] = n; });
 var audio = {};
 function play(name) {
   if (!name || !SND[name]) return;
@@ -90,7 +85,7 @@ function dialog(o) {
   var body = el('div', 'dlg-body'); body.appendChild(typeof o.body === 'string' ? el('div', null, o.body) : o.body); d.appendChild(body);
   var bs = el('div', 'dlg-btns'), first = null;
   (o.buttons || []).forEach(function (b) {
-    var e = btn(b.label, function () { play('touchsound'); b.fn(api); }, b.primary ? 'primary' : '');
+    var e = btn(b.label, function () { b.fn(api); }, b.primary ? 'primary' : '');
     if (b.primary && !first) first = e; bs.appendChild(e);
   });
   d.appendChild(bs); back.appendChild(d); $('dialogs').appendChild(back);
@@ -230,13 +225,13 @@ function listKeys(e, market) {
   } else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); (market ? buyDrug : sellDrug)(); }
 }
 function guard() { return game && !game.over && !busy; }
-function report(r) { if (r.text) news(r.text, r.ok ? 'good' : 'bad'); play(r.ok ? r.sfx : 'actionfail'); render(); }
+function report(r) { if (r.text) news(r.text, r.ok ? 'good' : 'bad'); if (r.ok) play(r.sfx); render(); }
 
 /* ---------- trade ---------- */
 function buyDrug() {
   if (!guard() || selM < 0) return;
   var g = game, d = selM, max = g.maxBuy(d), afford = Math.floor(g.cash / g.price[d]);
-  if (!max) return msgBox(g.free() ? 'You cannot afford that item.' : 'Erm, your pockets are full, dude.', 'Buy Drugs', 'bad').then(function () { play('actionfail'); });
+  if (!max) return msgBox(g.free() ? 'You cannot afford that item.' : 'Erm, your pockets are full, dude.', 'Buy Drugs', 'bad').then(function () { });
   numBox({ title: 'Buy ' + PP.DRUGS[d], prompt: 'How many do you wish to buy?', max: max, price: g.price[d],
     lines: [['Price each', money(g.price[d])], ['You can afford', fmt(afford) + ' unit(s)'], ['Room in coat', fmt(g.free()) + ' unit(s)']] })
     .then(function (q) { if (q) report(g.buy(d, q)); });
@@ -319,7 +314,8 @@ function runFight(f) {
     }
     function weaponPick() {
       var ws = f.weapons();
-      if (!ws.length) { play('actionfail'); lg.appendChild(el('div', 'bad', 'You have nothing to fight with!')); return; }
+      if (ws.length) play('charge');
+      if (!ws.length) { lg.appendChild(el('div', 'bad', 'You have nothing to fight with!')); return; }
       var tb = el('tbody'), t = el('table', 'table'), pick = ws[0];
       var h = el('thead'), hr = el('tr'); ['Weapon', 'Power', 'Ammo'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
       ws.forEach(function (w, i) {
@@ -334,7 +330,7 @@ function runFight(f) {
     }
     function buttons(over) {
       dlg.btns.innerHTML = '';
-      var add = function (l, fn, p) { var b = btn(l, function () { play('touchsound'); fn(); }, p ? 'primary' : ''); dlg.btns.appendChild(b); return b; };
+      var add = function (l, fn, p) { var b = btn(l, function () { fn(); }, p ? 'primary' : ''); dlg.btns.appendChild(b); return b; };
       if (over) { var ok = add('OK', function () { dlg.close(); resolve(); }, true); dlg.primary = ok; ok.focus(); return; }
       add('Run', function () { apply(f.run()); });
       add('Fight', weaponPick);
@@ -354,7 +350,7 @@ function finances() {
   if (!guard()) return;
   var g = game, pickO = -1, pickL = -1, status = el('div', 'log'), dl;
   var body = el('div');
-  function say(r) { if (r.text) { status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; } play(r.ok ? r.sfx : 'actionfail'); render(); draw(); }
+  function say(r) { if (r.text) { status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; } if (r.ok) play(r.sfx); render(); draw(); }
   function table(heads, rows, sel, onsel) {
     var t = el('table', 'table'), h = el('thead'), hr = el('tr'), tb = el('tbody');
     heads.forEach(function (x, i) { hr.appendChild(el('th', i ? 'num' : null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
@@ -408,9 +404,10 @@ function finances() {
 
 /* ---------- store ---------- */
 function store() {
+  play('store');
   if (!guard()) return;
   var g = game, pick = 0, dl, body = el('div'), status = el('div', 'log');
-  function say(r) { if (r.text) status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; play(r.ok ? r.sfx : 'actionfail'); render(); draw(); }
+  function say(r) { if (r.text) status.appendChild(el('div', r.ok ? 'good' : 'bad', r.text)); status.scrollTop = status.scrollHeight; if (r.ok) play(r.sfx); render(); draw(); }
   function draw() {
     body.innerHTML = '';
     body.appendChild(row('Cash', money(g.cash)));
@@ -447,8 +444,8 @@ function store() {
 function hospital() {
   if (!guard()) return;
   var g = game, info = g.hospitalInfo();
-  if (!info.ok) { play('actionfail'); return msgBox(info.text, 'Visit Hospital', 'bad'); }
-  play('doctor');
+  if (!info.ok) { return msgBox(info.text, 'Visit Hospital', 'bad'); }
+  play('hospital');
   numBox({ title: 'Visit Hospital', prompt: 'How many do you wish to buy?', max: info.max, art: 'doctor',
     bubble: 'Welcome to my surgery! Not feeling well, huh? I can fix you up for a mere $' + fmt(info.price) + ' per health point. You can afford ' + fmt(info.max) + ' health points.',
     price: info.price, lines: [['Health now', g.hp + '%']] }).then(async function (q) {
@@ -499,9 +496,10 @@ function scoresDialog(len, hl, after) {
 
 function endGame() {
   var g = game; busy = true; render();
-  play(g.over > 1 ? (g.over === 2 || g.over === 3 ? 'wasted' : 'dead') : 'lastday');
+  if (g.over > 1) play('dead');
   var score = g.score(), body = el('div');
   var list = loadScores(g.maxDays), qualifies = PP.addScore(list.slice(), g.name, score) >= 0;
+  if (qualifies && g.over <= 1) play('cheer');
   var intro = el('div', 'msg ' + (g.over > 1 ? 'bad' : 'good'), g.gameOverText()); body.appendChild(intro);
   if (g.over > 1) body.appendChild(el('div', 'msg bad', 'YOU ARE DEAD'));
   var tally = el('div', 'info'); tally.appendChild(row('Cash', money(g.cash))); tally.appendChild(row('Bank', money(g.bank))); tally.appendChild(row('Debt', money(g.debt())));
