@@ -90,7 +90,7 @@ img, canvas { image-rendering: pixelated; }
 .lh { padding: 3px 0; font-size: 10px; } .lh.right { text-align: right; }
 .lb { height: 268px; overflow-y: auto; }
 .lb:focus-visible { outline-offset: 2px; }
-.lt { width: 100%; border-collapse: collapse; font-size: 15px; }
+.lt { width: 100%; border-collapse: collapse; font: 8px/1.6 "Press Start 2P", monospace; text-transform: uppercase; -webkit-font-smoothing: none; }   /* drug and trenchcoat lists: compact pixel font so all 13 rows fit */
 .lt th { background: var(--ink); color: var(--pap); padding: 3px 5px; text-align: left; font-weight: normal; position: sticky; top: 0; }
 .lt th.num, .lt td.num { text-align: right; }
 .lt td { padding: 3px 5px; cursor: default; white-space: nowrap; }
@@ -165,7 +165,8 @@ input[type=number] { width: 110px; }
   .btncol .btn { padding: 8px 4px; }
   .lb { height: 240px; }
   body { font-size: 16px; }
-  .btn, .news, .lt, .table, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 16px; }
+  .btn, .news, .table, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 16px; }
+  .lt { font-size: 10px; }
   .lh, .lt th, .table th, .titlebar, .menu-head { font-size: 11px; }
   .locpanel h1 { font-size: 14px; }
 }
@@ -201,7 +202,8 @@ input[type=number] { width: 110px; }
   .btncol .btn { font-size: 12px; padding: 8px 2px; } .btncol .btn:nth-child(3) { margin-bottom: 0; }
   .lh { font-size: 11px; }
   .lb { height: 176px; }
-  .lt, .table { font-size: 12px; }
+  .table { font-size: 12px; }
+  .lt { font-size: 10px; }
   .lt td, .lt th, .table td, .table th { padding: 5px 6px; }
   /* dialogs */
   .backdrop { align-items: flex-end; padding: 0; }
