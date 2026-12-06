@@ -307,3 +307,6 @@ input[type=number] { width: 110px; }
 .rackgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; text-align: left; font: 9px/1.6 "Press Start 2P", monospace; -webkit-font-smoothing: none; }
 .rackgrid span { display: flex; justify-content: space-between; gap: 6px; }
 .rackgrid b { font-weight: normal; } .rackgrid i { font-style: normal; }
+
+/* flight window: room below the ten destinations, as in 2.x */
+.dest { min-height: 250px; }
