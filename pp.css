@@ -111,7 +111,7 @@ img, canvas { image-rendering: pixelated; }
   /* only the strip that sticks out right and below: never over the dialog itself, whatever the stacking */
   clip-path: polygon(calc(100% - 6px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 6px), calc(100% - 6px) calc(100% - 6px)); }
 .dlg.big { max-width: 580px; }
-.dlg .x { background: none; border: 2px solid var(--pap); color: var(--pap); width: 18px; height: 18px; padding: 0; cursor: pointer; font-size: 8px; line-height: 1; }
+.dlg .x { background: none; border: 2px solid var(--pap); color: var(--pap); width: 18px; height: 18px; padding: 0; cursor: pointer; font-size: 12px; line-height: 1; }
 .dlg-body { padding: 10px; overflow-y: auto; line-height: 1.7; }
 .dlg-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; padding: 0 10px 10px; }
 .dlg-btns .btn { min-width: 84px; }
@@ -214,7 +214,7 @@ input[type=number] { width: 110px; }
   .info, .msg, .row, .grp, .log, .askrow .cap { font-size: 12px; }
   .askrow { flex-wrap: wrap; }
   .scroll { max-height: 40vh !important; }
-  .chart .b span { font-size: 8px; }
+  .chart .b span { font-size: 12px; }
   .tabs .btn { flex: 1; min-width: 0; padding: 8px 1px; font-size: 11px; }
 }
 
