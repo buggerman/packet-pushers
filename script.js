@@ -119,9 +119,11 @@ function artBody(por, text, extra) {
   return w;
 }
 // A message from the rules: with a character it is a speech bubble, else a message box.
+/* 2.x: plain news and events go to the headlines box only; characters (cops, old lady, sharks, doctor) get their own dialog. */
 function showCard(c) {
-  play(c.sfx); news(c.text, c.tone);
+  play(c.sfx);
   if (c.title === 'Cops!') return Promise.resolve();   // the chase dialog says it
+  if (!c.por) { news(c.text, c.tone); return Promise.resolve(); }
   return new Promise(function (res) {
     dialog({ title: c.title, body: c.por ? artBody(c.por, c.text) : el('div', 'msg ' + c.tone, c.text), closable: false, shake: !!c.shake,
       buttons: [{ label: 'OK', primary: true, fn: function (d) { d.close(); res(); } }] });
@@ -225,7 +227,7 @@ function listKeys(e, market) {
   } else if (e.key === 'Enter' && cur >= 0) { e.preventDefault(); (market ? buyDrug : sellDrug)(); }
 }
 function guard() { return game && !game.over && !busy; }
-function report(r) { if (r.text) news(r.text, r.ok ? 'good' : 'bad'); if (r.ok) play(r.sfx); render(); }
+function report(r) { if (r.ok) play(r.sfx); else if (r.text) msgBox(r.text, 'Packet Pushers', 'bad'); render(); }   /* 2.x: results show in the lists; refusals in a message box */
 
 /* ---------- trade ---------- */
 function buyDrug() {
@@ -275,13 +277,12 @@ function goTo(dest) { if (guard()) runTrip(dest); }
 async function runTrip(dest) {
   busy = true; render();
   $('news').innerHTML = '';
-  if (dest.city != null) news('You fly to ' + PP.CITIES[dest.city].name + '.');
   var it = game.travel(dest), r = it.next(), ans;
   try {
     while (!r.done) {
       var s = r.value; ans = undefined;
       if (s.kind === 'card') await showCard(s);
-      else if (s.kind === 'ask') { news(s.text); ans = await yesNo(s.title, s.text, null, s.sfx); }
+      else if (s.kind === 'ask') { ans = await yesNo(s.title, s.text, null, s.sfx); }
       else if (s.kind === 'fight') await runFight(s.fight, 'cop');
       render();
       r = it.next(ans);
@@ -305,7 +306,7 @@ function runFight(f) {
     var body = el('div'), a = el('div', 'art'); a.appendChild(portrait('cop')); a.appendChild(cap); body.appendChild(a); body.appendChild(hp); body.appendChild(lg);
     function status() { cap.textContent = text(); hp.innerHTML = ''; hp.appendChild(row('Cops', fmt(f.n + 1))); hp.appendChild(row('Your health', g.hp + '%')); }
     function apply(r) {
-      r.msgs.forEach(function (m) { lg.appendChild(el('div', m.tone === 'bad' ? 'bad' : m.tone === 'good' ? 'good' : '', m.text)); news(m.text, m.tone); });
+      r.msgs.forEach(function (m) { lg.appendChild(el('div', m.tone === 'bad' ? 'bad' : m.tone === 'good' ? 'good' : '', m.text)); });
       lg.scrollTop = lg.scrollHeight;
       var seq = r.msgs.filter(function (m) { return m.sfx; }), i = 0;
       (function next() { if (i < seq.length) { play(seq[i++].sfx); setTimeout(next, 450); } })();
@@ -575,7 +576,6 @@ function newGame(first) {
 async function startGame(name, days, city) {
   game = PP.newGame({ name: name, days: days, city: city || 0 }); startTime = Date.now(); busy = true; selM = selC = -1;
   $('news').innerHTML = '';
-  news('Welcome ' + name + '! You start in ' + game.city_().name + ': ' + game.place() + '.');
   render();
   try { var c = game.arriveEnd(); for (var i = 0; i < c.length; i++) await showCard(c[i]); } finally { busy = false; }
   render();
