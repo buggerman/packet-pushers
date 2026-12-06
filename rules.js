@@ -341,17 +341,21 @@ P.lady = function () {
 
 /* ---- loan shark visits before each trip ---- */
 P.sharkVisits = function* () {
-  var i = 0, l, k, od, s, txt, snd, h, v, pron;
+  var i = 0, l, k, od, s, txt, snd, h, v, pron, n = 0, of = 0, pay;
+  for (i = 0; i < this.loans.length; i++) if (this.loans[i].left <= 0) of++;   // "Shark n of N" in the 2.x visit window
+  i = 0;
   while (i < this.loans.length && !this.over) {
     l = this.loans[i];
     if (l.left > 0) { i++; continue; }
     k = SHARKS[l.shark]; od = -l.left; s = k.tier + od - 1; pron = k.her ? 'her' : 'his';
     if (s > 3) { v = this.rn(3); txt = WIN_TXT[v].replace('@', k.name).replace('#', pron); snd = WIN_SND[v]; }
-    else if (s === 3) { txt = k.name + ' says you had better pay your loan, like you agreed, or it could spell trouble.'; snd = 'secwarn'; }
-    else if (s === 2) { txt = k.name + ' is losing patience. You owe $' + fmt(l.bal) + '. Pay up, or else.'; snd = 'firstwarn'; }
-    else { txt = 'You owe $' + fmt(l.bal) + ' to ' + k.name + '. Pay now, or suffer for it.'; snd = 'money'; }   // 2.x: the shark asking for money
-    yield card('Loan Shark', txt, s > 3 ? 'bad' : 'neutral', snd, 'shark' + l.shark, { shake: s > 3 });
-    if (l.bal <= this.cash && (yield ask('Loan Shark', 'Pay $' + fmt(l.bal) + ' now?', null))) {
+    else if (s >= 2) { txt = k.name + ' says that you had better pay your loan, like you agreed, or it could spell trouble for you.'; snd = s === 3 ? 'secwarn' : 'firstwarn'; }   // 2.x: one warning text, two sounds
+    else { txt = 'You owe $' + fmt(l.bal) + ' to ' + k.name + '. Pay now, or suffer the consequences.'; snd = 'money'; }
+    n++;
+    pay = yield { kind: 'visit', shark: l.shark, name: k.name, pron: pron, text: txt, sfx: snd, shake: s > 3, n: n, of: of,
+      due: od === 0 ? 'Your loan is due today.' : od === 1 ? 'Your loan was due yesterday.' : 'Your loan is ' + od + ' days past due.',
+      loan: l.bal, owe: l.bal, cash: this.cash, hp: this.hp, canPay: l.bal <= this.cash };
+    if (pay && l.bal <= this.cash) {
       this.cash -= l.bal; this.repaid += l.bal; this.loans.splice(i, 1);
       continue;
     }
