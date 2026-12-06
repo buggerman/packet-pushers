@@ -315,7 +315,6 @@ function runFight(f) {
     }
     function weaponPick() {
       var ws = f.weapons();
-      if (ws.length) play('charge');
       if (!ws.length) { lg.appendChild(el('div', 'bad', 'You have nothing to fight with!')); return; }
       var tb = el('tbody'), t = el('table', 'table'), pick = ws[0];
       var h = el('thead'), hr = el('tr'); ['Weapon', 'Power', 'Ammo'].forEach(function (x) { hr.appendChild(el('th', null, x)); }); h.appendChild(hr); t.appendChild(h); t.appendChild(tb);
