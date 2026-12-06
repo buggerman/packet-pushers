@@ -55,7 +55,7 @@ function drawPortrait(c, name, frame) {
 }
 function redrawPortraits() { Array.prototype.forEach.call(document.querySelectorAll('canvas[data-por]'), function (c) { drawPortrait(c, c.getAttribute('data-por'), 0); }); }
 function setTheme(t) {
-  if (t !== 'dmg' && t !== 'sgb') t = 'gbc';
+  if (t !== 'dmg' && t !== 'apple2') t = 'gbc';
   document.documentElement.setAttribute('data-theme', t);
   tryLS(function () { localStorage.setItem('packetPushersTheme', t); });
   Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) {

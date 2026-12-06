@@ -12,10 +12,10 @@ html[data-theme="dmg"] {
   --pap: #9bbc0f; --sur: #8bac0f; --lin: #306230; --ink: #0f380f; --rtn: #8bac0f;
   --logo: #9bbc0f; --logo-sh: #0f380f; --up: #0f380f; --dn: #0f380f; --debt: #0f380f; --good: #0f380f; --bad: #0f380f;
 }
-/* SGB: Super Game Boy built-in palette 1-A (cream, tan, brick red, plum) */
-html[data-theme="sgb"] {
-  --pap: #f8e8c8; --sur: #d8b878; --lin: #a85830; --ink: #301850; --rtn: #e8b8a0;
-  --logo: #301850; --logo-sh: #a82820; --up: #301850; --dn: #a82820; --debt: #a82820; --good: #301850; --bad: #a82820;
+/* APPLE II: green phosphor monitor on black; hi-res orange for warnings; selection is inverse video */
+html[data-theme="apple2"] {
+  --pap: #000000; --sur: #0b2410; --lin: #1f7a32; --ink: #33ff66; --rtn: #0b2410;
+  --logo: #33ff66; --logo-sh: #1f7a32; --up: #33ff66; --dn: #ff6a3c; --debt: #ff6a3c; --good: #33ff66; --bad: #ff6a3c;
 }
 
 * { box-sizing: border-box; }
@@ -26,14 +26,13 @@ body { background: var(--lin); color: var(--ink); font: 10px/1.6 "Press Start 2P
 button, select, input, .lt tbody tr, .table tbody tr { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .menu-items button:focus-visible, .menu-head:focus-visible { outline-offset: -4px; background: var(--ink); color: var(--pap); outline-color: var(--pap); }
-html[data-theme="sgb"] body { background: var(--sur); }
+html[data-theme="apple2"] body { background: #000; }
 button, input, select { font: inherit; color: inherit; text-transform: inherit; border-radius: 0; }
 img, canvas { image-rendering: pixelated; }
 
 .loading-screen { position: fixed; inset: 0; background: var(--pap); z-index: 5000; display: flex; align-items: center; justify-content: center; }
 
 .win { width: calc(100% - 28px); max-width: 640px; margin: 14px auto; background: var(--pap); border: 2px solid var(--ink); position: relative; }
-html[data-theme="sgb"] .win { outline: 10px solid var(--lin); box-shadow: 0 0 0 14px var(--ink); width: calc(100% - 64px); margin: 32px auto; }
 .titlebar { background: var(--ink); color: var(--pap); padding: 5px 8px; display: flex; justify-content: space-between; align-items: center; }
 
 .menubar { display: flex; border-bottom: 2px solid var(--ink); background: var(--sur); position: relative; }
@@ -153,7 +152,6 @@ input[type=number] { width: 110px; }
 /* Tablets: two columns (databank | travel on top, market | trenchcoat below, buttons in a row underneath). */
 @media (min-width: 600px) and (max-width: 1024px) {
   .win { max-width: 860px; }
-  html[data-theme="sgb"] .win { width: calc(100% - 64px); }
   .lists { grid-template-columns: 1fr 1fr; gap: 8px; }
   .lists .col:first-child { order: 1; } .lists .col:last-child { order: 2; }
   .btncol { order: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 0; }
@@ -168,7 +166,6 @@ input[type=number] { width: 110px; }
 /* Phones: one column, DATABANK, travel, news, drug lists, buttons; modals become bottom sheets. */
 @media (max-width: 599px) {
   .win { margin: 0; width: 100%; max-width: none; border-width: 0; min-height: 100vh; outline: 0 !important; box-shadow: none !important; }
-  html[data-theme="sgb"] .win { width: 100%; margin: 0; }
   .titlebar { font-size: 12px; }
   .menubar { flex-wrap: wrap; }
   .menu-burger { display: block; background: none; border: 0; padding: 8px 14px; font-size: 16px; line-height: 1; cursor: pointer; }
