@@ -17,7 +17,7 @@ html[data-theme="dmg"] {
 /* APPLE II: green phosphor monitor on black; hi-res orange for warnings; selection is inverse video */
 html[data-theme="apple2"] {
   --pap: #000000; --sur: #0b2410; --lin: #1f7a32; --ink: #33ff66; --rtn: #0b2410;
-  --ev: #e8e05a; --ev-ink: #000000; --hp: #ff6a3c; --hp-lost: #0b2410; --hp-txt: #000000; --logo: #33ff66; --logo-sh: #1f7a32; --up: #33ff66; --dn: #ff6a3c; --debt: #ff6a3c; --good: #33ff66; --bad: #ff6a3c;
+  --ev: #e8e05a; --ev-ink: #000000; --hp: #33ff66; --hp-lost: #0b2410; --hp-txt: #000000; --logo: #33ff66; --logo-sh: #1f7a32; --up: #33ff66; --dn: #ff6a3c; --debt: #ff6a3c; --good: #33ff66; --bad: #ff6a3c;
 }
 
 * { box-sizing: border-box; }
