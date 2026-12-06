@@ -519,10 +519,12 @@ function endGame() {
 }
 
 /* ---------- global leaderboard (api/leaderboard) ---------- */
+/* The API runs on Vercel; other hosts (GitHub Pages: local.packetpushers.app) call it there (CORS is open for /api). */
+var API = /(^|\.)packetpushers\.app$/.test(location.hostname) && location.hostname !== 'local.packetpushers.app' || /\.vercel\.app$/.test(location.hostname) ? '' : 'https://www.packetpushers.app';
 function submitGlobal(name, g, status, b) {
   var end = Date.now(), net = g.cash + g.bank - g.debt();
   status.className = 'info'; status.textContent = 'Submitting…'; if (b) b.disabled = true;
-  return fetch('/api/leaderboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+  return fetch(API + '/api/leaderboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     playerName: String(name).slice(0, 50) || 'Dealer',
     gameData: { score: net, day: g.day, gameLength: g.maxDays, startTime: startTime, endTime: end, version: VERSION, playerStats: { cash: g.cash, bank: g.bank, debt: g.debt() } } }) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.success !== false, j: j }; }); })
@@ -539,7 +541,7 @@ function globalDialog(len) {
   var cur = 0;
   function load(l) {
     var mine = ++cur; out.innerHTML = ''; out.appendChild(el('div', 'info', 'Loading…'));
-    fetch('/api/leaderboard?length=' + l + '&limit=10').then(function (r) { return r.json(); }).then(function (j) {
+    fetch(API + '/api/leaderboard?length=' + l + '&limit=10').then(function (r) { return r.json(); }).then(function (j) {
       if (mine !== cur) return; out.innerHTML = '';
       var list = j && j.success && j.leaderboard;
       if (!list) throw 0;
