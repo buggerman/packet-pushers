@@ -310,3 +310,8 @@ input[type=number] { width: 110px; }
 
 /* flight window: room below the ten destinations, as in 2.x */
 .dest { min-height: 250px; }
+
+/* link to the Game Boy version */
+.gblink { text-align: center; margin: 6px 0 14px; color: var(--pap); font-size: 13px; }
+.gblink a { color: var(--pap); }
+html[data-theme="apple2"] .gblink, html[data-theme="apple2"] .gblink a { color: var(--ink); }
