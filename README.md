@@ -37,7 +37,7 @@ Plain HTML, CSS and JavaScript with no build step.
 - `script.js`, `pp.css`, `index.html`: the interface.
 - `api/` (used from `next`): Vercel functions: `start.js` (signed seeds), `leaderboard.js` (replay check, reads and writes), `keepalive.js` (a daily cron that stops the Supabase project from pausing).
 - `supabase-schema-v2.sql`: the leaderboard table.
-- Tests: `node test/sim.js` (random-play sanity checks) and, on `next`, `node test/replay.js` (replays games and rejects edited ones).
+- Tests: `node test/sim.js` (random-play sanity checks) and `node test/replay.js` (replays games and rejects edited ones).
 
 The two branches stay separate and are never merged: `next` deploys to Vercel and `main` to GitHub Pages.
 
