@@ -3,7 +3,7 @@
 'use strict';
 
 var VERSION = '2.5.1';
-var game = null, busy = false, startTime = 0, selM = -1, selC = -1;
+var game = null, busy = false, token = null, startCity = 0, selM = -1, selC = -1;
 var $ = function (id) { return document.getElementById(id); };
 var fmt = PP.fmt;
 var money = function (n) { return (n < 0 ? '-$' : '$') + fmt(Math.abs(n)); };
@@ -549,11 +549,10 @@ function endGame() {
 /* The API runs on Vercel; other hosts (GitHub Pages: local.packetpushers.app) call it there (CORS is open for /api). */
 var API = /(^|\.)packetpushers\.app$/.test(location.hostname) && location.hostname !== 'local.packetpushers.app' || /\.vercel\.app$/.test(location.hostname) ? '' : 'https://www.packetpushers.app';
 function submitGlobal(name, g, status, b) {
-  var end = Date.now(), net = g.cash + g.bank - g.debt();
+  if (!token) { status.className = 'info bad'; status.textContent = 'Online scores need a connection at game start.'; return; }
   status.className = 'info'; status.textContent = 'Submitting…'; if (b) b.disabled = true;
   return fetch(API + '/api/leaderboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    playerName: String(name).slice(0, 50) || 'Dealer',
-    gameData: { score: net, day: g.day, gameLength: g.maxDays, startTime: startTime, endTime: end, version: VERSION, playerStats: { cash: g.cash, bank: g.bank, debt: g.debt() } } }) })
+    playerName: String(name).slice(0, 50) || 'Dealer', token: token, game: { name: g.name, days: g.maxDays, city: startCity }, log: g.log, version: VERSION }) })
     .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.success !== false, j: j }; }); })
     .then(function (o) {
       if (o.ok) { var rk = o.j.ranking; rk = rk && typeof rk === 'object' ? (rk.rank || rk.position) : rk; status.className = 'info good'; status.textContent = 'Submitted!' + (rk ? ' Rank #' + rk : ''); }
@@ -601,7 +600,9 @@ function newGame(first) {
     { label: 'High Scores', fn: function () { globalDialog(len); } }] });
 }
 async function startGame(name, days, city) {
-  game = PP.newGame({ name: name, days: days, city: city || 0 }); startTime = Date.now(); busy = true; selM = selC = -1;
+  busy = true; token = null; startCity = city || 0;
+  try { var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 3000); token = await (await fetch(API + '/api/start', { signal: ac.signal })).json(); clearTimeout(to); if (!(token.sig && token.seed >= 0)) token = null; } catch (e) { token = null; }
+  game = PP.newGame({ name: name, days: days, city: startCity, rng: token ? PP.seeded(token.seed) : undefined }); selM = selC = -1;
   $('news').innerHTML = '';
   render();
   try { var c = game.arriveEnd(); for (var i = 0; i < c.length; i++) await showCard(c[i]); } finally { busy = false; }

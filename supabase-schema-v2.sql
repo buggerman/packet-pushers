@@ -28,3 +28,6 @@ BEGIN
         CREATE POLICY "Leaderboard insertable" ON leaderboard FOR INSERT WITH CHECK (true);
     END IF;
 END $$;
+
+-- Replay-verified submissions: one row per issued game seed.
+ALTER TABLE leaderboard ADD COLUMN IF NOT EXISTS seed BIGINT UNIQUE;

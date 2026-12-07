@@ -8,37 +8,8 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_ANON_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Anti-cheat validation functions
-function validateScore(gameData) {
-  const { score, day, gameLength, startTime, endTime, playerStats } = gameData || {};
-  // Beermat 2.x rules (packet-pushers rules.js): lengths 15/30/60/90, score = cash + bank - debt, money capped at $999,999,999.
-  if (![15, 30, 60, 90].includes(gameLength)) return { valid: false, reason: 'Invalid game length' };
-  if (!Number.isInteger(day) || day < 1 || day > gameLength + 1) return { valid: false, reason: 'Invalid day' };
-  const seconds = (endTime - startTime) / 1000;
-  if (!(seconds >= gameLength * 4)) return { valid: false, reason: 'Game completed too quickly' };
-  const { cash, bank, debt } = playerStats || {};
-  if (![cash, bank, debt, score].every(Number.isFinite)) return { valid: false, reason: 'Missing stats' };
-  if (cash < 0 || bank < 0 || debt < 0 || cash > 999999999 || bank > 999999999 || debt > 1000000000) return { valid: false, reason: 'Stats outside game limits' };
-  if (Math.abs(cash + bank - debt - score) > 1) return { valid: false, reason: "Score doesn't match cash + bank - debt" };
-  return { valid: true };
-}
-
-function calculateScoreHash(gameData) {
-  // Create a hash of critical game data for verification
-  const crypto = require('crypto');
-  const criticalData = {
-    score: gameData.score,
-    day: gameData.day,
-    startTime: gameData.startTime,
-    endTime: gameData.endTime,
-    playerStats: gameData.playerStats
-  };
-  
-  return crypto.createHash('sha256')
-    .update(JSON.stringify(criticalData))
-    .digest('hex')
-    .substring(0, 16); // Use first 16 chars for brevity
-}
+const crypto = require('crypto');
+const PP = require('../rules.js');
 
 module.exports = async function handler(req, res) {
   // Handle CORS preflight
@@ -98,29 +69,23 @@ async function getLeaderboard(req, res) {
 }
 
 async function submitScore(req, res) {
-  const { playerName, gameData } = req.body || {};
-  if (!playerName || !gameData) {
-    return res.status(400).json({ error: 'Missing required fields: playerName, gameData' });
+  const { playerName, token, game, log, version } = req.body || {};
+  if (typeof playerName !== 'string' || playerName.length < 1 || playerName.length > 50) {
+    return res.status(400).json({ error: 'Player name must be between 1 and 50 characters' });
   }
-  
-  // Validate player name
-  if (playerName.length > 50 || playerName.length < 1) {
-    return res.status(400).json({ 
-      error: 'Player name must be between 1 and 50 characters' 
-    });
+  // The seed must be one we issued (signed, not stale) and the log must replay to a finished game.
+  if (!token || !Number.isInteger(token.seed) || token.seed < 0 || token.seed > 0xFFFFFFFF || !Number.isInteger(token.t) || !game || !Array.isArray(log) || log.length > 20000 || JSON.stringify(req.body).length > 500000) {
+    return res.status(400).json({ error: 'Invalid game' });
   }
-  
-  // Run anti-cheat validation
-  const validation = validateScore(gameData);
-  if (!validation.valid) {
-    return res.status(400).json({ 
-      error: 'Score validation failed',
-      reason: validation.reason
-    });
+  const want = crypto.createHmac('sha256', process.env.LB_SECRET).update(token.seed + '.' + token.t).digest();
+  const got = Buffer.from(String(token.sig), 'hex');
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want) || !(Date.now() - token.t < 7 * 24 * 3600 * 1000)) {
+    return res.status(400).json({ error: 'Invalid game' });
   }
-  
-  // Verify hash matches
-  const serverHash = calculateScoreHash(gameData);   // stored for auditing; a client-sent hash proves nothing, so none is required
+  let g;
+  try { g = PP.replay({ seed: token.seed, name: game.name, days: game.days, city: game.city }, log); } catch (e) { g = null; }
+  if (!g || !g.over) return res.status(400).json({ error: 'Invalid game' });
+  const net = g.cash + g.bank - g.debt();
 
   const recentSubmission = await supabase
     .from('leaderboard')
@@ -136,43 +101,38 @@ async function submitScore(req, res) {
     });
   }
   
-  // Insert score into database
   const scoreData = {
     player_name: playerName,
-    score: gameData.score,
-    day: gameData.day,
-    game_length: gameData.gameLength,
-    net_worth: gameData.playerStats.cash + gameData.playerStats.bank - gameData.playerStats.debt,
-    game_duration_minutes: Math.round((gameData.endTime - gameData.startTime) / (1000 * 60)),
-    verification_hash: serverHash,
-    game_version: gameData.version || '2.5.1',
+    score: net,
+    day: g.day,
+    game_length: g.maxDays,
+    net_worth: net,
+    game_duration_minutes: Math.round((Date.now() - token.t) / 60000),
+    verification_hash: token.sig.substring(0, 16),
+    seed: token.seed,
+    game_version: String(version || '2.5.1').substring(0, 20),
     user_agent: req.headers['user-agent']?.substring(0, 200) || 'Unknown'
   };
   
-  const { data, error } = await supabase
-    .from('leaderboard')
-    .insert([scoreData])
-    .select()
-    .single();
+  const { error } = await supabase.from('leaderboard').insert([scoreData]);
   
   if (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'Score already submitted' });
     console.error('Database insert error:', error);
     return res.status(500).json({ error: 'Failed to save score' });
   }
   
-  // Return success with ranking info
   const { count } = await supabase
     .from('leaderboard')
     .select('*', { count: 'exact' })
-    .gt('score', gameData.score);
-  
-  const ranking = (count || 0) + 1;
+    .eq('game_length', g.maxDays)
+    .gt('score', net);
   
   res.json({
     success: true,
     message: 'Score submitted successfully!',
-    ranking: ranking,
-    score: gameData.score,
+    ranking: (count || 0) + 1,
+    score: net,
     player: playerName,
     timestamp: new Date().toISOString()
   });
