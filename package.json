@@ -8,8 +8,7 @@
     "deploy": "vercel --prod"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0",
-    "@vercel/analytics": "^2.0.1"
+    "@supabase/supabase-js": "^2.39.0"
   },
   "devDependencies": {
     "vercel": "^32.0.0"
