@@ -157,18 +157,18 @@ input[type=number] { width: 110px; }
 /* ---------- responsive ---------- */
 /* Tablets: two columns (databank | travel on top, market | trenchcoat below, buttons in a row underneath). */
 @media (min-width: 600px) and (max-width: 1024px) {
-  .win { max-width: 860px; }
-  .lists { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .lists .col:first-child { order: 1; } .lists .col:last-child { order: 2; }
-  .btncol { order: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 0; }
-  .btncol .btn:nth-child(3) { margin-bottom: 0; }
-  .btncol .btn { padding: 8px 4px; }
-  .lb { height: 240px; }
-  body { font-size: 16px; }
-  .btn, .news, .table, .hl, .hbar, .rack, .locpanel h2, .log { font-size: 16px; }
-  .lt { font-size: 14px; }
-  .lh, .lt th, .table th, .titlebar, .menu-head { font-size: 11px; }
-  .locpanel h1 { font-size: 14px; }
+  html:not(.pop) .win { max-width: 860px; }
+  html:not(.pop) .lists { grid-template-columns: 1fr 1fr; gap: 8px; }
+  html:not(.pop) .lists .col:first-child { order: 1; } html:not(.pop) .lists .col:last-child { order: 2; }
+  html:not(.pop) .btncol { order: 3; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 0; }
+  html:not(.pop) .btncol .btn:nth-child(3) { margin-bottom: 0; }
+  html:not(.pop) .btncol .btn { padding: 8px 4px; }
+  html:not(.pop) .lb { height: 240px; }
+  html:not(.pop) body { font-size: 16px; }
+  html:not(.pop) .btn, html:not(.pop) .news, html:not(.pop) .table, html:not(.pop) .hl, html:not(.pop) .hbar, html:not(.pop) .rack, html:not(.pop) .locpanel h2, html:not(.pop) .log { font-size: 16px; }
+  html:not(.pop) .lt { font-size: 14px; }
+  html:not(.pop) .lh, html:not(.pop) .lt th, html:not(.pop) .table th, html:not(.pop) .titlebar, html:not(.pop) .menu-head { font-size: 11px; }
+  html:not(.pop) .locpanel h1 { font-size: 14px; }
 }
 
 /* Phones: one column, DATABANK, travel, news, drug lists, buttons; modals become bottom sheets. */
@@ -494,4 +494,4 @@ html[data-theme="vista"] .tbpop { width: 26px; height: 18px; padding: 0; margin-
 html[data-theme="osx"] .tbpop { border-color: #8f8f8f; border-radius: 4px; color: #333; }
 @media (pointer: coarse), (max-width: 700px) { .popbtn { display: none; } }
 html.pop .popbtn, html.pop .ascii-logo, html.pop .gblink { display: none; }
-html.pop .win { margin: 0 auto; width: 660px; max-width: none; }
+html.pop .win { margin: 0 auto; width: 640px; max-width: none; }   /* always the desktop layout, buttons in the middle column like 2.x */

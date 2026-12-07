@@ -610,7 +610,7 @@ function handoff() { var g = game; if (g && !g.over) tryLS(function () { localSt
 function popout() {
   if (busy) { msgBox('Finish the current action first.'); return; }
   if (game && !game.over) handoff();
-  var w = window.open(location.pathname + '?pop=1', 'pp-pop', 'popup,width=660,height=780');
+  var w = window.open(location.pathname + '?pop=1', 'pp-pop', 'popup,width=640,height=756');
   if (!w) { tryLS(function () { localStorage.removeItem(HK); }); msgBox('Pop-ups are blocked. Allow pop-ups for this site and try again.'); return; }
   if (!game || game.over) return;
   game = null; render0();
