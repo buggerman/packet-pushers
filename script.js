@@ -606,7 +606,7 @@ var HOWTO = 'Buy drugs where they are cheap and sell where they are dear. Click 
   + 'Travel to a new location each day. Loan sharks and the bank are under Finances. Beware Officer Hardass, the old lady knows things, and prices can spike or crash. '
   + 'Your score is cash plus bank minus debt when the days run out.';
 var POP = /[?&]pop=1/.test(location.search), HK = 'packetPushersHandoff';
-function handoff() { var g = game; if (g && !g.over) tryLS(function () { localStorage.setItem(HK, JSON.stringify({ seed: seed, name: g.name, days: g.maxDays, city: startCity, log: g.log })); }); }
+function handoff() { var g = game; if (g && !g.over) tryLS(function () { localStorage.setItem(HK, JSON.stringify({ seed: seed, name: g.name, days: g.maxDays, city: startCity, log: g.log, news: $('news').innerHTML })); }); }
 function popout() {
   if (busy) { msgBox('Finish the current action first.'); return; }
   if (game && !game.over) handoff();
@@ -626,7 +626,7 @@ function resume() {
   var h = tryLS(function () { var v = localStorage.getItem(HK); localStorage.removeItem(HK); return JSON.parse(v); });
   if (!h || !h.log) return false;
   try { game = PP.replay({ seed: h.seed, name: h.name, days: h.days, city: h.city }, h.log); } catch (e) { return false; }
-  seed = h.seed; startCity = h.city; render(); return true;
+  seed = h.seed; startCity = h.city; render(); $('news').innerHTML = h.news || ''; return true;
 }
 if (POP) window.addEventListener('pagehide', handoff);
 /* Pop-out: shrink the whole window to fit whatever size the browser gave it (window chrome and small screens eat into it) */
