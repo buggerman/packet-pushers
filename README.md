@@ -16,11 +16,13 @@ You start in debt to Honest Harry, with $5,500 owed and $2,000 in cash. Buy low,
 - **11 cities:** New York, London, Los Angeles, Derby, Sydney, San Francisco, Paris, Chicago, Toronto, Johannesburg and Montreal, each with local subway stops and an airport.
 - **Places:** the bank and loan sharks, the Super Store (Handbag to Rubber Chicken Launcher), the hospital, cop chases, the old lady's tips, and price spikes and crashes.
 
-The rules, odds and texts match 2.x exactly. Only the look is new: DMG, GBC and APPLE II themes, Game Boy pixel portraits, and the original 2.x sounds.
+The rules, odds and texts match 2.x exactly. Only the look is new: Game Boy pixel portraits, the original 2.x sounds, and eight themes to pick from the View menu or at New Game: GBC, DMG, APPLE II, PALM, MAC OS X, WINDOWS 98, WINDOWS XP and WINDOWS VISTA.
 
 ## Controls
 
 Mouse, touch or keyboard, on phones, tablets and desktops. In dialogs, Enter confirms and Esc cancels. In the drug lists, the arrow keys move the selection and Enter buys or sells.
+
+On desktop, **Pop out** (in the View menu, or the button on the title bar) moves the game into a small separate window, so it can run on the side like the original Windows app. A game in progress comes along with it.
 
 ## High scores
 
