@@ -518,7 +518,8 @@ function scoresDialog(len, hl, after) {
   list.forEach(function (e, i) { var tr = el('tr', i === hl ? 'sel' : ''); tr.appendChild(el('td', null, String(i + 1))); tr.appendChild(el('td', null, e.name)); tr.appendChild(el('td', 'num', money(e.score))); tb.appendChild(tr); });
   if (!list.length) { var e = el('tr'), td = el('td', null, 'No scores yet for ' + len + ' days.'); td.colSpan = 3; e.appendChild(td); tb.appendChild(e); }
   var sc = el('div', 'scroll'); sc.style.maxHeight = '300px'; sc.appendChild(t); body.appendChild(sc);
-  dlg = dialog({ title: 'High Scores', body: body, onCancel: after, buttons: [{ label: 'Close', primary: true, fn: function (d) { d.close(); if (after) after(); } }] });
+  dlg = dialog({ title: 'High Scores', body: body, onCancel: after, buttons: [{ label: 'Close', primary: true, fn: function (d) { d.close(); if (after) after(); } },
+    { label: 'Global', fn: function () { globalDialog(len); } }] });
 }
 
 function endGame() {
