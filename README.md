@@ -1,155 +1,47 @@
 # Packet Pushers
 
-A retro terminal-style drug dealing game inspired by classic 80s games like Dope Wars. Navigate the dangerous streets, buy and sell drugs, manage your finances, and avoid the cops in this nostalgic browser game.
+A faithful browser remake of Beermat Software's Dope Wars 2.x, dressed up as a Game Boy LCD. Made by sgtbug, inspired by the Beermat classic.
 
-## 🎮 Play Now
+## Play
 
-**[Play Packet Pushers](https://packetpushers.app)**
+- **Web:** [packetpushers.app](https://www.packetpushers.app)
+- **Game Boy:** [sgtbug.itch.io/packet-pushers](https://sgtbug.itch.io/packet-pushers)
 
-## 📖 Game Overview
+## The game
 
-You are a drug dealer with 30 days to make as much money as possible. Start with $2,000 cash and $5,000 in debt. Buy low, sell high, and watch out for market fluctuations, police raids, and random events that can make or break your fortune.
+You start in debt to Honest Harry, with $5,500 owed and $2,000 in cash. Buy low, sell high, and finish with as much money as you can before time runs out.
 
-## 🎯 Features
+- **Game length:** 15, 30, 60 or 90 days, chosen at New Game.
+- **13 drugs:** Acid, Cocaine, Crack, Ecstasy, Hashish, Heroin, MDA, Mushrooms, Opium, Peyote, Special K, Speed and Weed.
+- **11 cities:** New York, London, Los Angeles, Derby, Sydney, San Francisco, Paris, Chicago, Toronto, Johannesburg and Montreal, each with local subway stops and an airport.
+- **Places:** the bank and loan sharks, the Super Store (Handbag to Rubber Chicken Launcher), the hospital, cop chases, the old lady's tips, and price spikes and crashes.
 
-- **Fully Clickable Interface**: Modern UI with retro terminal aesthetic
-- **13 Different Drugs**: Trade Acid, Cocaine, Hash, Heroin, Molly, Ice, Opium, Crack, Peyote, Mushrooms, Speed, Weed, and Special K
-- **6 Major Cities**: Travel between New York, Los Angeles, Chicago, Miami, Detroit, and Boston
-- **24 Unique Locations**: Each with distinct pricing and opportunities
-- **Dynamic Market**: Prices fluctuate based on supply, demand, and random events
-- **Weapons Shop**: 6 unique weapons from Pea Shooter to the legendary Rubber Chicken
-- **Clothes Shop**: 5 different coats to expand your carrying capacity (120-200 units)
-- **Banking System**: Manage your money and pay off debts with loan sharks
-- **Travel System**: Local and intercity travel between 6 cities and 24 locations
-- **Random Events**: Police raids, market surges, crashes, muggings, and more
-- **Combat System**: Fight cops and muggers with weapons or psychological warfare
-- **Mobile Responsive**: Play on desktop or mobile devices
-- **Audio Effects**: Retro sound effects enhance the gaming experience
-- **Purchase Confirmations**: Prevent accidental clicks with confirmation dialogs
+The rules, odds and texts match 2.x exactly. Only the look is new: DMG, GBC and APPLE II themes, Game Boy pixel portraits, and the original 2.x sounds.
 
-## 🕹️ How to Play
+## Controls
 
-### Basic Controls
-- **Click** items in the market to buy drugs
-- **Click** items in your inventory to sell drugs
-- **Use +/- keys** to adjust quantities when buying/selling
-- **Press Enter** to confirm purchases
-- **Press Escape** to cancel actions
+Mouse, touch or keyboard, on phones, tablets and desktops. In dialogs, Enter confirms and Esc cancels. In the drug lists, the arrow keys move the selection and Enter buys or sells.
 
-### Game Mechanics
-1. **Buy drugs** when prices are low
-2. **Sell drugs** when prices are high
-3. **Travel** between locations to find better deals
-4. **Manage inventory** - your carrying capacity is limited
-5. **Pay off debt** to avoid loan shark visits
-6. **Buy weapons** for protection
-7. **Upgrade coats** to carry more drugs
+## High scores
 
-### Keyboard Shortcuts
-- **B** - Buy mode (arrow keys to navigate)
-- **S** - Sell mode (arrow keys to navigate)  
-- **T** - Travel mode (arrow keys to navigate)
-- **ESC** - Cancel/Menu
+- **[packetpushers.app](https://www.packetpushers.app)** (branch `next`) keeps a global leaderboard per game length. Scores can't be faked: the server signs a seed for each game, the browser records every move, and on submission the server replays the game with the same rules engine and stores the score its own replay produces. Each game can be submitted once. A game started offline still plays, but can't be submitted.
+- **local.packetpushers.app** (branch `main`, GitHub Pages) keeps high scores in the browser only. It can view the global leaderboard but not submit to it.
 
-### Cities & Locations
-**New York:**
-- **JFK Airport**: Travel hub to other cities
-- **Brooklyn Docks**: Weapons shop, grittier prices
-- **Times Square**: Tourist area with unique opportunities
-- **Central Park**: Good deals on psychedelics
+## Development
 
-**Los Angeles:**
-- **LAX Airport**: Travel hub to other cities
-- **Hollywood Hills**: Upscale area with premium prices
-- **Venice Beach**: Beachside market opportunities
-- **Compton**: Street-level trading
+Plain HTML, CSS and JavaScript with no build step.
 
-**Chicago:**
-- **O'Hare Airport**: Travel hub to other cities
-- **The Loop**: Business district trading
-- **Wicker Park**: Hipster area with unique markets
-- **South Side**: High-risk, high-reward area
+- `rules.js`: the game engine, with no DOM dependencies; it runs in the browser and on the server.
+- `script.js`, `pp.css`, `index.html`: the interface.
+- `api/` (used from `next`): Vercel functions: `start.js` (signed seeds), `leaderboard.js` (replay check, reads and writes), `keepalive.js` (a daily cron that stops the Supabase project from pausing).
+- `supabase-schema-v2.sql`: the leaderboard table.
+- Tests: `node test/sim.js` (random-play sanity checks) and, on `next`, `node test/replay.js` (replays games and rejects edited ones).
 
-**Miami:**
-- **Miami Airport**: Travel hub to other cities
-- **South Beach**: Party scene with high demand
-- **Little Havana**: Cultural district trading
-- **Biscayne Bay**: Waterfront opportunities
-
-**Detroit:**
-- **Detroit Airport**: Travel hub to other cities
-- **Corktown**: Industrial area opportunities
-- **Greektown**: Cultural district
-- **Belle Isle**: Island location with unique prices
-
-**Boston:**
-- **Logan Airport**: Travel hub to other cities
-- **Back Bay**: Upscale area
-- **North End**: Historic district
-- **Fenway**: Sports district opportunities
-
-## 🎲 Tips for Success
-
-- **Monitor market trends** - prices change daily
-- **Watch for special events** - drug busts make prices soar
-- **Invest in bigger coats** to carry more inventory
-- **Keep some cash** for emergencies and opportunities
-- **Pay attention to debt** - loan sharks are dangerous
-- **Use weapons wisely** - they help in police encounters
-
-## 🔧 Technical Details
-
-- **Pure HTML5/CSS3/JavaScript** - no frameworks required
-- **Local Storage** - your progress is saved automatically
-- **Responsive Design** - works on all screen sizes
-- **Audio System** - retro sound effects (can be muted)
-
-## 📊 Game Statistics
-
-Track your performance with detailed statistics:
-- **Daily profit/loss calculations** with purchase history
-- **13 different drugs** with individual price tracking
-- **6 cities, 24 locations** with location-based pricing
-- **6 weapons** including the legendary Rubber Chicken
-- **5 coats** with capacity from 120-200 units
-- **Combat encounters** with cops and muggers
-- **Random events** affecting market prices
-- **Debt management** with loan shark encounters
-- **30-day time limit** to build your empire
-
-## 🎨 Game Aesthetic
-
-The game features a retro terminal aesthetic with:
-- Green monospace text on black background
-- ASCII-style borders and decorations
-- Retro sound effects
-- Classic 80s-inspired UI elements
-
-## 🚀 Getting Started
-
-1. Visit **[packetpushers.app](https://packetpushers.app)**
-2. Click "New Game" to start
-3. Read the in-game tutorial
-4. Start trading and making money!
-
-## The Rubber Chicken Meta
-
-True veterans know: the most feared weapon in the underworld isn't a gun—it's complete unpredictability. The Rubber Chicken represents the ultimate psychological warfare tool, striking fear into the hearts of cops and criminals alike through sheer absurdity.
-
-*"In the criminal underworld, nothing is more terrifying than someone who has completely lost touch with reality."*
-
-## 📝 Development
-
-This game is built with vanilla JavaScript and focuses on:
-- Clean, maintainable code structure
-- Responsive design principles
-- Accessibility considerations
-- Performance optimization
-- Mobile-first development
+The two branches stay separate and are never merged: `next` deploys to Vercel and `main` to GitHub Pages.
 
 ## 🎖️ Tribute
 
-This game is a love letter to the original Dope Wars by Beermat Software, which introduced countless players to the addictive world of virtual entrepreneurship in the 1990s shareware scene. While the mechanics have been updated for modern browsers, the spirit of risk, reward, and absurdist humor remains unchanged.
+This game is a love letter to the original Dope Wars by Beermat Software, which introduced countless players to the addictive world of virtual entrepreneurship in the 1990s shareware scene. The rules, odds and texts follow Dope Wars 2.x exactly; only the presentation is new.
 
 *"Some games teach you about economics. Others teach you about life. Dope Wars taught us about both."*
 
