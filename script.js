@@ -624,7 +624,13 @@ function popout() {
   if (!w) { tryLS(function () { localStorage.removeItem(HK); }); msgBox('Pop-ups are blocked. Allow pop-ups for this site and try again.'); return; }
   if (!game || game.over) return;
   game = null; render0();
-  dialog({ title: 'Packet Pushers', body: el('div', 'msg', 'Playing in the pop-out window.'), closable: false, buttons: [{ label: 'Bring it back here', primary: true, fn: function () { location.reload(); } }] });
+  dialog({ title: 'Packet Pushers', body: el('div', 'msg', 'Playing in the pop-out window.'), closable: false, buttons: [{ label: 'Bring it back here', primary: true, fn: function () { bringBack(w); } }] });
+}
+/* Closing the pop-out makes it save the game (pagehide); wait up to a second for that save, then reload to resume it here. */
+function bringBack(w) {
+  if (w && !w.closed) w.close();
+  var n = 0;
+  (function wait() { if (tryLS(function () { return localStorage.getItem(HK); }) || ++n > 20) location.reload(); else setTimeout(wait, 50); })();
 }
 function resume() {
   var h = tryLS(function () { var v = localStorage.getItem(HK); localStorage.removeItem(HK); return JSON.parse(v); });
