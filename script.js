@@ -59,7 +59,7 @@ function setTheme(t) {
   Array.prototype.forEach.call(document.querySelectorAll('[data-theme-set]'), function (b) {
     var on = b.getAttribute('data-theme-set') === t; b.textContent = (on ? '● ' : '○ ') + THEMES[b.getAttribute('data-theme-set')];
   });
-  redrawPortraits();
+  redrawPortraits(); if (POP) setTimeout(fitPop, 50);
 }
 var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
 setInterval(function () {   // idle blink
@@ -630,7 +630,12 @@ function resume() {
 }
 if (POP) window.addEventListener('pagehide', handoff);
 /* Pop-out: shrink the whole window to fit whatever size the browser gave it (window chrome and small screens eat into it) */
-function fitPop() { var w = $('win'); w.style.zoom = ''; var k = Math.min(innerWidth / w.offsetWidth, innerHeight / w.offsetHeight); if (k < 1) w.style.zoom = k; }
+function fitPop() {   /* size the pop-out to this theme's window exactly; if the browser won't (or the screen is too small), scale down instead */
+  var w = $('win'); w.style.zoom = '';
+  var r = w.getBoundingClientRect(), W = Math.ceil(r.width), H = Math.ceil(r.height);
+  if (!fitPop.busy && (Math.abs(innerWidth - W) > 1 || Math.abs(innerHeight - H) > 1)) { fitPop.busy = true; try { resizeBy(W - innerWidth, H - innerHeight); } catch (e) {} setTimeout(function () { fitPop.busy = false; }, 300); }
+  var k = Math.min(innerWidth / W, innerHeight / H); if (k < 1) w.style.zoom = k;
+}
 if (POP) window.addEventListener('resize', fitPop);
 window.ui = {
   popout: popout,
