@@ -187,6 +187,7 @@ function news(text, tone) {
 function lastWords(w) { return w.name; }
 
 function render() {
+  if (!busy) handoff();   /* autosave after every finished action: a refresh resumes the game */
   var g = game; if (!g) return;
   var C = g.city_();
   $('vDay').innerHTML = seg(g.day + '/' + g.maxDays);
@@ -523,6 +524,7 @@ function scoresDialog(len, hl, after) {
 }
 
 function endGame() {
+  tryLS(function () { localStorage.removeItem(HK); });
   var g = game; busy = true; render();
   if (g.over > 1) play('dead');
   var score = g.score(), body = el('div');
@@ -631,7 +633,7 @@ window.ui = {
   newGame: function () { newGame(); }, global: function () { globalDialog(); }, scores: function () { scoresDialog(game ? game.maxDays : 30, -1); },
   history: history, theme: setTheme, travelFinish: function () { ui_finish(); },
   howto: function () { msgBox(HOWTO, 'How to play'); }, about: function () { msgBox('Packet Pushers v' + VERSION + '. A Dope Wars remake after Beermat 2.x, by sgtbug. Also on Game Boy: sgtbug.itch.io/packet-pushers', 'About'); },
-  exit: function () { if (busy) return; yesNo('Exit', 'Quit this game?').then(function (y) { if (y) { game = null; render0(); newGame(); } }); }
+  exit: function () { if (busy) return; yesNo('Exit', 'Quit this game?').then(function (y) { if (y) { tryLS(function () { localStorage.removeItem(HK); }); game = null; render0(); newGame(); } }); }
 };
 function render0() { $('vHealthFill').style.width = '100%'; $('vHealth').textContent = '100%'; ['vDay', 'vCash', 'vBank', 'vDebt'].forEach(function (id) { $(id).innerHTML = seg(0); }); $('market').innerHTML = ''; $('coat').innerHTML = ''; $('locGrid').innerHTML = ''; $('news').innerHTML = ''; ['bBuy', 'bSell', 'bDump', 'bHist', 'bFin', 'bStore', 'bHosp'].forEach(function (id) { $(id).disabled = true; }); }
 
