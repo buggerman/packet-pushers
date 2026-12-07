@@ -518,7 +518,8 @@ function scoresDialog(len, hl, after) {
   list.forEach(function (e, i) { var tr = el('tr', i === hl ? 'sel' : ''); tr.appendChild(el('td', null, String(i + 1))); tr.appendChild(el('td', null, e.name)); tr.appendChild(el('td', 'num', money(e.score))); tb.appendChild(tr); });
   if (!list.length) { var e = el('tr'), td = el('td', null, 'No scores yet for ' + len + ' days.'); td.colSpan = 3; e.appendChild(td); tb.appendChild(e); }
   var sc = el('div', 'scroll'); sc.style.maxHeight = '300px'; sc.appendChild(t); body.appendChild(sc);
-  dlg = dialog({ title: 'High Scores', body: body, onCancel: after, buttons: [{ label: 'Close', primary: true, fn: function (d) { d.close(); if (after) after(); } }] });
+  dlg = dialog({ title: 'High Scores', body: body, onCancel: after, buttons: [{ label: 'Close', primary: true, fn: function (d) { d.close(); if (after) after(); } },
+    { label: 'Global', fn: function () { globalDialog(len); } }] });
 }
 
 function endGame() {
@@ -597,7 +598,7 @@ function newGame(first) {
   body.appendChild(el('div', 'info', 'You owe $5,500 to Honest Harry and have $2,000 in cash. How long do you want to play?')); body.appendChild(r1); body.appendChild(el('div', 'info', 'Game length:')); body.appendChild(tabs); body.appendChild(r2); body.appendChild(r3);
   dialog({ title: 'New Game', body: body, closable: !!game && !game.over, buttons: [
     { label: 'Start', primary: true, fn: function (d) { var name = nm.value.trim() || 'Dealer'; tryLS(function () { localStorage.setItem('packetPushersPlayerName', name); }); d.close(); startGame(name, len, +cs.value); } },
-    { label: 'High Scores', fn: function () { scoresDialog(len, -1); } }] });
+    { label: 'High Scores', fn: function () { globalDialog(len); } }] });
 }
 async function startGame(name, days, city) {
   game = PP.newGame({ name: name, days: days, city: city || 0 }); startTime = Date.now(); busy = true; selM = selC = -1;
@@ -611,7 +612,7 @@ var HOWTO = 'Buy drugs where they are cheap and sell where they are dear. Click 
   + 'Travel to a new location each day. Loan sharks and the bank are under Finances. Beware Officer Hardass, the old lady knows things, and prices can spike or crash. '
   + 'Your score is cash plus bank minus debt when the days run out.';
 window.ui = {
-  newGame: function () { newGame(); }, global: function () { globalDialog(); }, scores: function () { scoresDialog(game ? game.maxDays : 30, -1); },
+  newGame: function () { newGame(); }, global: function () { globalDialog(); }, scores: function () { globalDialog(); },
   history: history, theme: setTheme, travelFinish: function () { ui_finish(); },
   howto: function () { msgBox(HOWTO, 'How to play'); }, about: function () { msgBox('Packet Pushers v' + VERSION + '. A Dope Wars remake after Beermat 2.x, by sgtbug. Also on Game Boy: sgtbug.itch.io/packet-pushers', 'About'); },
   exit: function () { if (busy) return; yesNo('Exit', 'Quit this game?').then(function (y) { if (y) { game = null; render0(); newGame(); } }); }
