@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="gbc">
 <head>
-    <script>try{var t=localStorage.getItem("packetPushersTheme");if(/^(dmg|apple2|palm|osx|win98|xp|vista)$/.test(t))document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <script>if(/[?&]pop=1/.test(location.search))document.documentElement.className="pop";try{var t=localStorage.getItem("packetPushersTheme");if(/^(dmg|apple2|palm|osx|win98|xp|vista)$/.test(t))document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     
@@ -158,7 +158,7 @@
 <span class="sh">╚═╝</span>      <span class="sh">╚═════╝</span> <span class="sh">╚══════╝╚═╝</span>  <span class="sh">╚═╝╚══════╝╚═╝</span>  <span class="sh">╚═╝╚══════╝</span>
             </pre>
     <div class="win" id="win">
-        <div class="titlebar"><span id="winTitle">Packet Pushers</span></div>
+        <div class="titlebar"><span id="winTitle">Packet Pushers</span><button type="button" class="popbtn tbpop" title="Pop out to a small window" aria-label="Pop out" onclick="ui.popout()">&#10697;</button></div>
         <div class="menubar" id="menubar">
             <button type="button" class="menu-burger" id="menuBurger" aria-label="Menu" aria-expanded="false">&#9776;</button>
             <div class="menu"><button type="button" class="menu-head">File</button>
@@ -171,6 +171,7 @@
                 </div></div>
             <div class="menu"><button type="button" class="menu-head">View</button>
                 <div class="menu-items"><button type="button" onclick="ui.history()">Price History</button>
+                    <button type="button" class="popbtn" onclick="ui.popout()">Pop out</button>
                     <hr><div class="sub">Theme</div>
                     <button type="button" data-theme-set="gbc" onclick="ui.theme('gbc')">GBC</button>
                     <button type="button" data-theme-set="dmg" onclick="ui.theme('dmg')">DMG</button>

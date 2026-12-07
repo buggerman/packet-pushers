@@ -124,6 +124,7 @@ function ask(title, text, sfx) { return { kind: 'ask', title: title, text: text,
 function Game(opts) {
   opts = opts || {};
   this.rng = opts.rng || Math.random;
+  this.log = []; this.depth = 0;         // every outside action, in order, so a server can replay the game
   this.name = (opts.name || 'Dealer').slice(0, 12);
   this.maxDays = LENGTHS.indexOf(opts.days) >= 0 ? opts.days : 30;
   this.city = opts.city != null ? opts.city : 0;   // chosen at New Game, as on the GB title screen
@@ -574,8 +575,60 @@ function addScore(list, name, score) {
   return r;
 }
 
+/* ---- action log + replay (leaderboard verification) ----
+   Entries: [method, ...args] for Game methods, ['f.'+method, ...args] for the current Fight, ['travel', dest], ['next', answer]. */
+var GA = ['buy', 'sell', 'dump', 'deposit', 'withdraw', 'borrow', 'repay', 'buyWeapon', 'buyAmmo', 'heal', 'finish'], FA = ['fight', 'run', 'face', 'dump'];
+function logged(proto, names, pre, own) {
+  names.forEach(function (n) {
+    var f = proto[n];
+    proto[n] = function () {
+      var g = own ? this : this.g;
+      if (!g.depth) g.log.push([pre + n].concat([].slice.call(arguments)));
+      g.depth++;
+      try { return f.apply(this, arguments); } finally { g.depth--; }
+    };
+  });
+}
+logged(P, GA, '', true); logged(Fight.prototype, FA, 'f.', false);
+var travel = P.travel;
+P.travel = function (dest) {
+  var g = this, it = travel.call(this, dest);
+  g.log.push(['travel', dest]);
+  return { next: function (a) { g.log.push(['next', a]); return it.next(a); } };
+};
+function seeded(s) {   // mulberry32
+  return function () {
+    s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+// o: { seed, name, days, city }. Throws on anything a real client could not have done.
+function replay(o, log) {
+  var g = new Game({ name: o.name, days: o.days, city: o.city, rng: seeded(o.seed) }), it = null, f = null, r;
+  log.forEach(function (e) {
+    var n = e[0], a = e.slice(1);
+    if (n === 'travel') {
+      var d = a[0], v = d.city != null ? d.city : d.loc;
+      if (it || !(v >= 0 && v < (d.city != null ? CITIES.length : 6) && v % 1 === 0)) throw new Error('trip');
+      it = g.travel(d);
+    }
+    else if (n === 'next') {
+      if (!it || f && !f.done) throw new Error('next');
+      r = it.next(a[0] == null ? undefined : a[0]);
+      f = r.value && r.value.kind === 'fight' ? r.value.fight : null;
+      if (r.done) it = null;
+    } else if (n.slice(0, 2) === 'f.') {
+      if (!f || f.done || FA.indexOf(n.slice(2)) < 0) throw new Error('fight');
+      f[n.slice(2)].apply(f, a);
+    } else if (!it && GA.indexOf(n) >= 0) g[n].apply(g, a);
+    else throw new Error('entry');
+  });
+  return g;
+}
+
 var PP = {
-  Game: Game, Fight: Fight, newGame: function (o) { return new Game(o); },
+  Game: Game, Fight: Fight, newGame: function (o) { return new Game(o); }, seeded: seeded, replay: replay,
   DRUGS: DRUGS, WEAPONS: WEAPONS, SHARKS: SHARKS, CITIES: CITIES, LADY: LADY, LENGTHS: LENGTHS,
   CAP: CAP, DEBT_CAP: DEBT_CAP, NDRUG: NDRUG, NLOC: NLOC, NSHARK: NSHARK,
   fmt: fmt, accrue: accrue, addScore: addScore, an: an
