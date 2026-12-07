@@ -187,6 +187,7 @@ function news(text, tone) {
 function lastWords(w) { return w.name; }
 
 function render() {
+  if (POP) setTimeout(fitPop, 0);
   if (!busy) handoff();   /* autosave after every finished action: a refresh resumes the game */
   var g = game; if (!g) return;
   var C = g.city_();
@@ -641,6 +642,9 @@ function resume() {
   token = h.token; seed = h.seed; startCity = h.city; render(); return true;
 }
 if (POP) window.addEventListener('pagehide', handoff);
+/* Pop-out: shrink the whole window to fit whatever size the browser gave it (window chrome and small screens eat into it) */
+function fitPop() { var w = $('win'); w.style.zoom = ''; var k = Math.min(innerWidth / w.offsetWidth, innerHeight / w.offsetHeight); if (k < 1) w.style.zoom = k; }
+if (POP) window.addEventListener('resize', fitPop);
 window.ui = {
   popout: popout,
   newGame: function () { newGame(); }, global: function () { globalDialog(); }, scores: function () { globalDialog(); },
