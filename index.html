@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="gbc">
 <head>
-    <script>try{var t=localStorage.getItem("packetPushersTheme");if(/^(dmg|apple2|palm|osx|win98|xp|vista)$/.test(t))document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <script>if(/[?&]pop=1/.test(location.search))document.documentElement.className="pop";try{var t=localStorage.getItem("packetPushersTheme");if(/^(dmg|apple2|palm|osx|win98|xp|vista)$/.test(t))document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     
@@ -170,6 +170,7 @@
                 </div></div>
             <div class="menu"><button type="button" class="menu-head">View</button>
                 <div class="menu-items"><button type="button" onclick="ui.history()">Price History</button>
+                    <button type="button" class="popbtn" onclick="ui.popout()">Pop out</button>
                     <hr><div class="sub">Theme</div>
                     <button type="button" data-theme-set="gbc" onclick="ui.theme('gbc')">GBC</button>
                     <button type="button" data-theme-set="dmg" onclick="ui.theme('dmg')">DMG</button>

@@ -3,7 +3,7 @@
 'use strict';
 
 var VERSION = '2.5.1';
-var game = null, busy = false, token = null, startCity = 0, selM = -1, selC = -1;
+var game = null, busy = false, token = null, seed = 0, startCity = 0, selM = -1, selC = -1;
 var $ = function (id) { return document.getElementById(id); };
 var fmt = PP.fmt;
 var money = function (n) { return (n < 0 ? '-$' : '$') + fmt(Math.abs(n)); };
@@ -604,7 +604,8 @@ function newGame(first) {
 async function startGame(name, days, city) {
   busy = true; token = null; startCity = city || 0;
   try { var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 3000); token = await (await fetch(API + '/api/start', { signal: ac.signal })).json(); clearTimeout(to); if (!(token.sig && token.seed >= 0)) token = null; } catch (e) { token = null; }
-  game = PP.newGame({ name: name, days: days, city: startCity, rng: token ? PP.seeded(token.seed) : undefined }); selM = selC = -1;
+  seed = token ? token.seed : Math.random() * 4294967296 >>> 0;
+  game = PP.newGame({ name: name, days: days, city: startCity, rng: PP.seeded(seed) }); selM = selC = -1;
   $('news').innerHTML = '';
   render();
   try { var c = game.arriveEnd(); for (var i = 0; i < c.length; i++) await showCard(c[i]); } finally { busy = false; }
@@ -614,7 +615,26 @@ async function startGame(name, days, city) {
 var HOWTO = 'Buy drugs where they are cheap and sell where they are dear. Click a drug in Available drugs and press Buy, or select one in your trenchcoat and press Sell. '
   + 'Travel to a new location each day. Loan sharks and the bank are under Finances. Beware Officer Hardass, the old lady knows things, and prices can spike or crash. '
   + 'Your score is cash plus bank minus debt when the days run out.';
+var POP = /[?&]pop=1/.test(location.search), HK = 'packetPushersHandoff';
+function handoff() { var g = game; if (g && !g.over) tryLS(function () { localStorage.setItem(HK, JSON.stringify({ seed: seed, token: token, name: g.name, days: g.maxDays, city: startCity, log: g.log })); }); }
+function popout() {
+  if (busy) { msgBox('Finish the current action first.'); return; }
+  if (game && !game.over) handoff();
+  var w = window.open(location.pathname + '?pop=1', 'pp-pop', 'popup,width=660,height=780');
+  if (!w) { tryLS(function () { localStorage.removeItem(HK); }); msgBox('Pop-ups are blocked. Allow pop-ups for this site and try again.'); return; }
+  if (!game || game.over) return;
+  game = null; render0();
+  dialog({ title: 'Packet Pushers', body: el('div', 'msg', 'Playing in the pop-out window.'), closable: false, buttons: [{ label: 'Bring it back here', primary: true, fn: function () { location.reload(); } }] });
+}
+function resume() {
+  var h = tryLS(function () { var v = localStorage.getItem(HK); localStorage.removeItem(HK); return JSON.parse(v); });
+  if (!h || !h.log) return false;
+  try { game = PP.replay({ seed: h.seed, name: h.name, days: h.days, city: h.city }, h.log); } catch (e) { return false; }
+  token = h.token; seed = h.seed; startCity = h.city; render(); return true;
+}
+if (POP) window.addEventListener('pagehide', handoff);
 window.ui = {
+  popout: popout,
   newGame: function () { newGame(); }, global: function () { globalDialog(); }, scores: function () { globalDialog(); },
   history: history, theme: setTheme, travelFinish: function () { ui_finish(); },
   howto: function () { msgBox(HOWTO, 'How to play'); }, about: function () { msgBox('Packet Pushers v' + VERSION + '. A Dope Wars remake after Beermat 2.x, by sgtbug. Also on Game Boy: sgtbug.itch.io/packet-pushers', 'About'); },
@@ -641,6 +661,6 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', closeMenus);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
   redrawPortraits(); render0();
-  setTimeout(function () { var l = $('loadingScreen'); if (l) l.style.display = 'none'; newGame(true); }, 250);
+  setTimeout(function () { var l = $('loadingScreen'); if (l) l.style.display = 'none'; if (!resume()) newGame(true); }, 250);
 });
 })();
