@@ -534,36 +534,25 @@ function endGame() {
   var nm = el('input'); nm.type = 'text'; nm.maxLength = 12; nm.value = g.name;
   if (qualifies) { var ar = el('div', 'askrow'); ar.appendChild(el('span', 'cap', 'Enter your name:')); ar.appendChild(nm); body.appendChild(ar); }
   else body.appendChild(el('div', 'info', 'Your score of ' + money(score) + ' was not good enough to get on your high score list.'));
-  var done = false, status = el('div', 'info'); body.appendChild(status);
+  var done = false;
   dialog({ title: 'Game Over', body: body, closable: false, big: true, buttons: [
     { label: 'OK', primary: true, fn: function (d) {
       var rank = -1;
       if (qualifies && !done) { done = true; rank = PP.addScore(list, nm.value.trim() || g.name, score); saveScores(g.maxDays, list); }
       d.close(); busy = false; scoresDialog(g.maxDays, rank, function () { newGame(); });
-    } },
-    { label: 'Submit online', fn: function (d) { submitGlobal(qualifies ? nm.value.trim() || g.name : g.name, g, status, d.btns.children[1]); } }] });
+    } }] });
 }
 
 /* ---------- global leaderboard (api/leaderboard) ---------- */
 /* The API runs on Vercel; other hosts (GitHub Pages: local.packetpushers.app) call it there (CORS is open for /api). */
 var API = /(^|\.)packetpushers\.app$/.test(location.hostname) && location.hostname !== 'local.packetpushers.app' || /\.vercel\.app$/.test(location.hostname) ? '' : 'https://www.packetpushers.app';
-function submitGlobal(name, g, status, b) {
-  var end = Date.now(), net = g.cash + g.bank - g.debt();
-  status.className = 'info'; status.textContent = 'Submitting…'; if (b) b.disabled = true;
-  return fetch(API + '/api/leaderboard', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    playerName: String(name).slice(0, 50) || 'Dealer',
-    gameData: { score: net, day: g.day, gameLength: g.maxDays, startTime: startTime, endTime: end, version: VERSION, playerStats: { cash: g.cash, bank: g.bank, debt: g.debt() } } }) })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.success !== false, j: j }; }); })
-    .then(function (o) {
-      if (o.ok) { var rk = o.j.ranking; rk = rk && typeof rk === 'object' ? (rk.rank || rk.position) : rk; status.className = 'info good'; status.textContent = 'Submitted!' + (rk ? ' Rank #' + rk : ''); }
-      else { status.className = 'info bad'; status.textContent = o.j.reason || o.j.error || 'Could not submit.'; if (b) b.disabled = false; }
-    }, function () { status.className = 'info bad'; status.textContent = 'Could not submit.'; if (b) b.disabled = false; });
-}
 function globalDialog(len) {
   len = len || (game ? game.maxDays : 30);
   var body = el('div'), tabs = el('div', 'tabs'), out = el('div'), tb = [];
   PP.LENGTHS.forEach(function (l) { var b = btn(l + ' days', function () { tb.forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); load(l); }, l === len ? 'on' : ''); tb.push(b); tabs.appendChild(b); });
   body.appendChild(tabs); body.appendChild(out);
+  var foot = el('div', 'info', 'Scores on this board are submitted from '), fa = el('a', null, 'packetpushers.app'); fa.href = 'https://www.packetpushers.app'; fa.target = '_blank'; fa.rel = 'noopener';
+  foot.appendChild(fa); foot.appendChild(document.createTextNode('. Games played here stay on this device.')); body.appendChild(foot);
   var cur = 0;
   function load(l) {
     var mine = ++cur; out.innerHTML = ''; out.appendChild(el('div', 'info', 'Loading…'));
