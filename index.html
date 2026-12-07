@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="gbc">
 <head>
-    <script>try{var t=localStorage.getItem("packetPushersTheme");if(t==="dmg"||t==="apple2")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <script>try{var t=localStorage.getItem("packetPushersTheme");if(/^(dmg|apple2|palm|osx|win98|xp|vista)$/.test(t))document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     
@@ -172,9 +172,14 @@
             <div class="menu"><button type="button" class="menu-head">View</button>
                 <div class="menu-items"><button type="button" onclick="ui.history()">Price History</button>
                     <hr><div class="sub">Theme</div>
+                    <button type="button" data-theme-set="gbc" onclick="ui.theme('gbc')">GBC</button>
                     <button type="button" data-theme-set="dmg" onclick="ui.theme('dmg')">DMG</button>
                     <button type="button" data-theme-set="apple2" onclick="ui.theme('apple2')">APPLE II</button>
-                    <button type="button" data-theme-set="gbc" onclick="ui.theme('gbc')">GBC</button></div></div>
+                    <button type="button" data-theme-set="palm" onclick="ui.theme('palm')">PALM</button>
+                    <button type="button" data-theme-set="osx" onclick="ui.theme('osx')">MAC OS X</button>
+                    <button type="button" data-theme-set="win98" onclick="ui.theme('win98')">WINDOWS 98</button>
+                    <button type="button" data-theme-set="xp" onclick="ui.theme('xp')">WINDOWS XP</button>
+                    <button type="button" data-theme-set="vista" onclick="ui.theme('vista')">WINDOWS VISTA</button></div></div>
             <div class="menu"><button type="button" class="menu-head">Help</button>
                 <div class="menu-items">
                     <button type="button" onclick="ui.howto()">How to play</button>
