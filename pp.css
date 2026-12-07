@@ -494,4 +494,5 @@ html[data-theme="vista"] .tbpop { width: 26px; height: 18px; padding: 0; margin-
 html[data-theme="osx"] .tbpop { border-color: #8f8f8f; border-radius: 4px; color: #333; }
 @media (pointer: coarse), (max-width: 700px) { .popbtn { display: none; } }
 html.pop .popbtn, html.pop .ascii-logo, html.pop .gblink { display: none; }
+html.pop body { background: var(--pap); }
 html.pop .win { margin: 0 auto; width: 640px; max-width: none; }   /* always the desktop layout, buttons in the middle column like 2.x */
